@@ -1,0 +1,85 @@
+diff --git a/geoopt/linalg/_expm.py b/geoopt/linalg/_expm.py
+index da71ea9..b43de64 100644
+--- a/geoopt/linalg/_expm.py
++++ b/geoopt/linalg/_expm.py
+@@ -5,7 +5,7 @@
+ import torch.jit
+ 
+ 
+-@torch.jit.script
++# @torch.jit.script
+ def torch_pade13(A):  # pragma: no cover
+     # avoid torch select operation and unpack coefs
+     (b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13) = (
+@@ -47,14 +47,14 @@ def torch_pade13(A):  # pragma: no cover
+     return U, V
+ 
+ 
+-@torch.jit.script
++# @torch.jit.script
+ def matrix_2_power(x, p):  # pragma: no cover
+     for _ in range(int(p)):
+         x = x @ x
+     return x
+ 
+ 
+-@torch.jit.script
++# @torch.jit.script
+ def expm_one(A):  # pragma: no cover
+     # no checks, this is private implementation
+     # but A should be a matrix
+diff --git a/geoopt/linalg/batch_linalg.py b/geoopt/linalg/batch_linalg.py
+index 2a7aabe..0cad4cf 100644
+--- a/geoopt/linalg/batch_linalg.py
++++ b/geoopt/linalg/batch_linalg.py
+@@ -4,7 +4,7 @@ from . import _expm
+ __all__ = ["svd", "qr", "sym", "extract_diag", "matrix_rank", "expm", "block_matrix"]
+ 
+ 
+-@torch.jit.script
++# @torch.jit.script
+ def svd(x):  # pragma: no cover
+     # inspired by
+     # https://discuss.pytorch.org/t/multidimensional-svd/4366/2
+@@ -31,7 +31,7 @@ def svd(x):  # pragma: no cover
+     return result
+ 
+ 
+-@torch.jit.script
++# @torch.jit.script
+ def qr(x):  # pragma: no cover
+     # inspired by
+     # https://discuss.pytorch.org/t/multidimensional-svd/4366/2
+@@ -55,12 +55,12 @@ def qr(x):  # pragma: no cover
+     return result
+ 
+ 
+-@torch.jit.script
++# @torch.jit.script
+ def sym(x):  # pragma: no cover
+     return 0.5 * (x.transpose(-1, -2) + x)
+ 
+ 
+-@torch.jit.script
++# @torch.jit.script
+ def extract_diag(x):  # pragma: no cover
+     n, m = x.shape[-2:]
+     batch = x.shape[:-2]
+@@ -71,7 +71,7 @@ def extract_diag(x):  # pragma: no cover
+     return x[:, idx, idx].view(batch + (k,))
+ 
+ 
+-@torch.jit.script
++# @torch.jit.script
+ def matrix_rank(x):  # pragma: no cover
+     # inspired by
+     # https://discuss.pytorch.org/t/multidimensional-svd/4366/2
+@@ -96,7 +96,7 @@ def matrix_rank(x):  # pragma: no cover
+     return result
+ 
+ 
+-@torch.jit.script
++# @torch.jit.script
+ def expm(x):  # pragma: no cover
+     # inspired by
+     # https://discuss.pytorch.org/t/multidimensional-svd/4366/2

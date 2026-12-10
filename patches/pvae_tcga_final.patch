@@ -1,0 +1,135 @@
+diff --git a/pvae/datasets/datasets.py b/pvae/datasets/datasets.py
+index 40b213b..3e170db 100644
+--- a/pvae/datasets/datasets.py
++++ b/pvae/datasets/datasets.py
+@@ -16,9 +16,9 @@ class CSVDataset(torch.utils.data.Dataset):
+         filename = 'data/{}.csv'.format(csv_name)
+         dataset = np.array(load_csv(filename))
+         dataset = dataset[1:, :]
+-        self.images = dataset[:, 0:-1].astype(np.float)
++        self.images = dataset[:, 0:-1].astype(float)
+         self.latents = dataset[:, [-1]]
+-        self.latents = self.latents.astype(np.int)
++        self.latents = self.latents.astype(int)
+ 
+     def __len__(self):
+         return len(self.images)
+diff --git a/pvae/distributions/hyperspherical_uniform.py b/pvae/distributions/hyperspherical_uniform.py
+index 8a31f12..2d284bc 100644
+--- a/pvae/distributions/hyperspherical_uniform.py
++++ b/pvae/distributions/hyperspherical_uniform.py
+@@ -39,4 +39,4 @@ class HypersphericalUniform(torch.distributions.Distribution):
+ 
+     def _log_surface_area(self):
+         return math.log(2) + ((self._dim + 1) / 2) * math.log(math.pi) - torch.lgamma(
+-            torch.Tensor([(self._dim + 1) / 2]))
++            torch.tensor([(float(self._dim) + 1) / 2]))
+diff --git a/pvae/distributions/riemannian_normal.py b/pvae/distributions/riemannian_normal.py
+index 11b7fcd..74b36c2 100644
+--- a/pvae/distributions/riemannian_normal.py
++++ b/pvae/distributions/riemannian_normal.py
+@@ -22,7 +22,7 @@ class RiemannianNormal(dist.Distribution):
+         self.manifold.assert_check_point_on_manifold(self.loc)
+         self.scale = scale.clamp(min=0.1, max=7.)
+         self.radius = HyperbolicRadius(manifold.dim, manifold.c, self.scale)
+-        self.direction = HypersphericalUniform(manifold.dim - 1, device=loc.device)
++        self.direction = HypersphericalUniform(int(manifold.dim) - 1, device=loc.device)
+         if isinstance(loc, Number) and isinstance(scale, Number):
+             batch_shape = torch.Size()
+         else:
+diff --git a/pvae/main.py b/pvae/main.py
+index f1b014f..f556ee0 100644
+--- a/pvae/main.py
++++ b/pvae/main.py
+@@ -77,6 +77,12 @@ parser.add_argument('--no-cuda', action='store_true', default=False, help='disab
+ parser.add_argument('--seed', type=int, default=0, metavar='S', help='random seed (default: 1)')
+ 
+ args = parser.parse_args()
++# [projet TCGA] calculs en double precision si PVAE_F64=1 (evite les erreurs d'arrondi pres du bord de la boule)
++if os.environ.get('PVAE_F64') == '1': torch.set_default_dtype(torch.float64)
++# [projet] PyTorch >= 1.8 valide les parametres des distributions ; pvae (PyTorch 1.3) passe des logits a RelaxedBernoulli -> on retrouve le comportement d'origine
++torch.distributions.Distribution.set_default_validate_args(False)
++# [projet TCGA] options enregistrees avec le run (relues par les scripts d'evaluation)
++args.pvae_f64 = os.environ.get('PVAE_F64', '0'); args.pvae_bounds = os.environ.get('PVAE_BOUNDS', '1')
+ args.cuda = not args.no_cuda and torch.cuda.is_available()
+ device = torch.device("cuda" if args.cuda else "cpu")
+ args.prior_iso = args.prior_iso or args.posterior == 'RiemannianNormal'
+diff --git a/pvae/models/architectures.py b/pvae/models/architectures.py
+index 05921fb..49745a1 100644
+--- a/pvae/models/architectures.py
++++ b/pvae/models/architectures.py
+@@ -1,3 +1,4 @@
++import os
+ import torch
+ import torch.nn as nn
+ import torch.nn.functional as F
+@@ -62,8 +63,10 @@ class EncWrapped(nn.Module):
+     def forward(self, x):
+         e = self.enc(x.view(*x.size()[:-len(self.data_size)], -1))
+         mu = self.fc21(e)          # flatten data
++        # [projet TCGA] bornes anti-saturation (PVAE seulement) : norme tangente de mu <= 3, sigma <= 1
++        if type(self.manifold).__name__ == 'PoincareBall' and os.environ.get('PVAE_BOUNDS', '1') == '1': mu = mu * (3.0 / mu.norm(dim=-1, keepdim=True).clamp_min(3.0))
+         mu = self.manifold.expmap0(mu)
+-        return mu, F.softplus(self.fc22(e)) + Constants.eta,  self.manifold
++        return mu, (F.softplus(self.fc22(e)) + Constants.eta).clamp(max=1.0 if (type(self.manifold).__name__ == 'PoincareBall' and os.environ.get('PVAE_BOUNDS', '1') == '1') else 1e9),  self.manifold
+ 
+ 
+ class DecWrapped(nn.Module):
+@@ -118,8 +121,10 @@ class EncMob(nn.Module):
+     def forward(self, x):
+         e = self.enc(x.view(*x.size()[:-len(self.data_size)], -1))            # flatten data
+         mu = self.fc21(e)          # flatten data
++        # [projet TCGA] bornes anti-saturation (PVAE seulement) : norme tangente de mu <= 3, sigma <= 1
++        if type(self.manifold).__name__ == 'PoincareBall' and os.environ.get('PVAE_BOUNDS', '1') == '1': mu = mu * (3.0 / mu.norm(dim=-1, keepdim=True).clamp_min(3.0))
+         mu = self.manifold.expmap0(mu)
+-        return mu, F.softplus(self.fc22(e)) + Constants.eta,  self.manifold
++        return mu, (F.softplus(self.fc22(e)) + Constants.eta).clamp(max=1.0 if (type(self.manifold).__name__ == 'PoincareBall' and os.environ.get('PVAE_BOUNDS', '1') == '1') else 1e9),  self.manifold
+ 
+ 
+ class DecMob(nn.Module):
+diff --git a/pvae/models/tabular.py b/pvae/models/tabular.py
+index 293c560..dc37a4c 100644
+--- a/pvae/models/tabular.py
++++ b/pvae/models/tabular.py
+@@ -1,3 +1,4 @@
++import os
+ import torch
+ import torch.nn as nn
+ import torch.nn.functional as F
+@@ -41,10 +42,12 @@ class Tabular(VAE):
+     def generate(self, runPath, epoch):
+         N, K = 10, 1
+         _, _, samples = super(Tabular, self).generate(N, K)
++        if samples.shape[-1] > 100: return  # trop de genes pour une image
+         array_plot([samples.data.cpu()], '{}/gen_samples_{:03d}.png'.format(runPath, epoch))
+ 
+     def reconstruct(self, data, runPath, epoch):
+         recon = super(Tabular, self).reconstruct(data)
++        if data.shape[-1] > 100: return  # trop de genes pour une image
+         array_plot([data.data.cpu(), recon.data.cpu()], '{}/reconstruct_{:03d}.png'.format(runPath, epoch))
+ 
+ 
+@@ -75,6 +78,9 @@ class CSV(Tabular):
+         dataset = CSVDataset(*args)
+         n_train, n_test = _validate_shuffle_split(len(dataset), test_size=None, train_size=0.7)
+         train_dataset, test_dataset = torch.utils.data.random_split(dataset, [n_train, n_test])
++        # [projet TCGA] sauvegarde optionnelle du decoupage interne (verification par patient)
++        if os.environ.get('PVAE_SAVE_SPLIT'):
++            import numpy as _np; _np.save(os.environ['PVAE_SAVE_SPLIT'], _np.array(train_dataset.indices))
+         train_loader = DataLoader(train_dataset, batch_size=batch_size, drop_last=True, shuffle=shuffle, **kwargs)
+         test_loader = DataLoader(test_dataset, batch_size=batch_size, drop_last=True, shuffle=False, **kwargs)
+         return train_loader, test_loader
+\ No newline at end of file
+diff --git a/pvae/ops/manifold_layers.py b/pvae/ops/manifold_layers.py
+index 04664a8..8344f09 100644
+--- a/pvae/ops/manifold_layers.py
++++ b/pvae/ops/manifold_layers.py
+@@ -48,7 +48,7 @@ class GeodesicLayer(RiemannianLayer):
+         super(GeodesicLayer, self).__init__(in_features, out_features, manifold, over_param, weight_norm)
+ 
+     def forward(self, input):
+-        input = input.unsqueeze(-2).expand(*input.shape[:-(len(input.shape) - 2)], self.out_features, self.in_features)
++        input = input.unsqueeze(-2).expand(*input.shape[:-1], self.out_features, self.in_features)
+         res = self.manifold.normdist2plane(input, self.bias, self.weight,
+                                                signed=True, norm=self.weight_norm)
+         return res

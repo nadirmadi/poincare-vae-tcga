@@ -1,0 +1,10 @@
+venv-gpu/
+data/
+geoopt/
+archives/
+pvae/data/
+tcga/X.npy
+**/model.rar
+**/*.old
+__pycache__/
+.ipynb_checkpoints/

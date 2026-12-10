@@ -1,0 +1,96 @@
+nohup: ignoring input
+=== 22:44 mnist/vae_d2_s1
+experiments/mnist/vae_d2_s1/2026-12-09T22_44_43.528955tr1_lm2o//run.log:====>             Test loss: 150.0095 mlik: 144.5069
+=== 22:57 mnist/pvae_c0.7_geo_d2_s1
+experiments/mnist/pvae_c0.7_geo_d2_s1/2026-12-09T22_57_09.4696896f6z1y26//run.log:====>             Test loss: 148.4264 mlik: 143.3989
+=== 23:33 pvae_d2_c1_nb_s1
+/tmp/pvae_d2_c1_nb_s1.out:====>             Test loss: 2226.7516 mlik: 0.0000
+/tmp/pvae_d2_c1_nb_s1.out:====>             Test loss: 2215.9919 mlik: 0.0000
+                              model    task classifier    acc  f1_macro      mlik
+PVAE_d2_c1.0_WrappedNormal_nobounds    type     logreg 0.7938    0.7366 2199.7354
+PVAE_d2_c1.0_WrappedNormal_nobounds    type      knn15 0.8456    0.8206 2199.7354
+PVAE_d2_c1.0_WrappedNormal_nobounds    type  knn15_hyp 0.8370    0.8123 2199.7354
+PVAE_d2_c1.0_WrappedNormal_nobounds subtype     logreg 0.3768    0.1211 2199.7354
+PVAE_d2_c1.0_WrappedNormal_nobounds subtype      knn15 0.5653    0.3129 2199.7354
+PVAE_d2_c1.0_WrappedNormal_nobounds subtype  knn15_hyp 0.5579    0.3093 2199.7354
+=== 23:37 pvae_d5_c1_nb_s1
+/tmp/pvae_d5_c1_nb_s1.out:====>             Test loss: 2132.5844 mlik: 0.0000
+/tmp/pvae_d5_c1_nb_s1.out:====>             Test loss: 2122.7507 mlik: 0.0000
+                              model    task classifier    acc  f1_macro      mlik
+PVAE_d5_c1.0_WrappedNormal_nobounds    type     logreg 0.9130    0.9043 2112.6758
+PVAE_d5_c1.0_WrappedNormal_nobounds    type      knn15 0.9142    0.9045 2112.6758
+PVAE_d5_c1.0_WrappedNormal_nobounds    type  knn15_hyp 0.8969    0.8863 2112.6758
+PVAE_d5_c1.0_WrappedNormal_nobounds subtype     logreg 0.6131    0.3619 2112.6758
+PVAE_d5_c1.0_WrappedNormal_nobounds subtype      knn15 0.6406    0.4182 2112.6758
+PVAE_d5_c1.0_WrappedNormal_nobounds subtype  knn15_hyp 0.6213    0.3912 2112.6758
+=== 23:40 pvae_d10_c1_nb_s1
+/tmp/pvae_d10_c1_nb_s1.out:====>             Test loss: 2112.4305 mlik: 0.0000
+/tmp/pvae_d10_c1_nb_s1.out:====>             Test loss: 2101.0497 mlik: 0.0000
+                               model    task classifier    acc  f1_macro      mlik
+PVAE_d10_c1.0_WrappedNormal_nobounds    type     logreg 0.9378    0.9297 2089.5672
+PVAE_d10_c1.0_WrappedNormal_nobounds    type      knn15 0.9309    0.9213 2089.5672
+PVAE_d10_c1.0_WrappedNormal_nobounds    type  knn15_hyp 0.9280    0.9183 2089.5672
+PVAE_d10_c1.0_WrappedNormal_nobounds subtype     logreg 0.7077    0.5424 2089.5672
+PVAE_d10_c1.0_WrappedNormal_nobounds subtype      knn15 0.6471    0.4324 2089.5672
+PVAE_d10_c1.0_WrappedNormal_nobounds subtype  knn15_hyp 0.6415    0.4161 2089.5672
+=== 23:44 pvae_d2_c1_nb_s2
+/tmp/pvae_d2_c1_nb_s2.out:====>             Test loss: 2219.4716 mlik: 0.0000
+/tmp/pvae_d2_c1_nb_s2.out:====>             Test loss: 2205.1752 mlik: 0.0000
+                              model    task classifier    acc  f1_macro      mlik
+PVAE_d2_c1.0_WrappedNormal_nobounds    type     logreg 0.8393    0.7988 2189.1152
+PVAE_d2_c1.0_WrappedNormal_nobounds    type      knn15 0.8773    0.8585 2189.1152
+PVAE_d2_c1.0_WrappedNormal_nobounds    type  knn15_hyp 0.8692    0.8522 2189.1152
+PVAE_d2_c1.0_WrappedNormal_nobounds subtype     logreg 0.3401    0.0857 2189.1152
+PVAE_d2_c1.0_WrappedNormal_nobounds subtype      knn15 0.5855    0.3366 2189.1152
+PVAE_d2_c1.0_WrappedNormal_nobounds subtype  knn15_hyp 0.5800    0.3263 2189.1152
+=== 23:48 pvae_d5_c1_nb_s2
+/tmp/pvae_d5_c1_nb_s2.out:====>             Test loss: 2144.5097 mlik: 0.0000
+/tmp/pvae_d5_c1_nb_s2.out:====>             Test loss: 2131.7339 mlik: 0.0000
+                              model    task classifier    acc  f1_macro      mlik
+PVAE_d5_c1.0_WrappedNormal_nobounds    type     logreg 0.8992    0.8840 2119.1811
+PVAE_d5_c1.0_WrappedNormal_nobounds    type      knn15 0.9061    0.8954 2119.1811
+PVAE_d5_c1.0_WrappedNormal_nobounds    type  knn15_hyp 0.8986    0.8894 2119.1811
+PVAE_d5_c1.0_WrappedNormal_nobounds subtype     logreg 0.6241    0.3953 2119.1811
+PVAE_d5_c1.0_WrappedNormal_nobounds subtype      knn15 0.6471    0.4358 2119.1811
+PVAE_d5_c1.0_WrappedNormal_nobounds subtype  knn15_hyp 0.6360    0.4309 2119.1811
+=== 23:52 pvae_d10_c1_nb_s2
+/tmp/pvae_d10_c1_nb_s2.out:====>             Test loss: 2115.9456 mlik: 0.0000
+/tmp/pvae_d10_c1_nb_s2.out:====>             Test loss: 2106.1699 mlik: 0.0000
+                               model    task classifier    acc  f1_macro      mlik
+PVAE_d10_c1.0_WrappedNormal_nobounds    type     logreg 0.9441    0.9357 2093.6329
+PVAE_d10_c1.0_WrappedNormal_nobounds    type      knn15 0.9280    0.9185 2093.6329
+PVAE_d10_c1.0_WrappedNormal_nobounds    type  knn15_hyp 0.9194    0.9098 2093.6329
+PVAE_d10_c1.0_WrappedNormal_nobounds subtype     logreg 0.7059    0.5463 2093.6329
+PVAE_d10_c1.0_WrappedNormal_nobounds subtype      knn15 0.6682    0.4582 2093.6329
+PVAE_d10_c1.0_WrappedNormal_nobounds subtype  knn15_hyp 0.6406    0.4283 2093.6329
+=== 23:55 pvae_d2_c1_nb_s3
+/tmp/pvae_d2_c1_nb_s3.out:====>             Test loss: 2233.9048 mlik: 0.0000
+/tmp/pvae_d2_c1_nb_s3.out:====>             Test loss: 2218.2286 mlik: 0.0000
+                              model    task classifier    acc  f1_macro      mlik
+PVAE_d2_c1.0_WrappedNormal_nobounds    type     logreg 0.8243    0.7948 2201.3963
+PVAE_d2_c1.0_WrappedNormal_nobounds    type      knn15 0.8589    0.8441 2201.3963
+PVAE_d2_c1.0_WrappedNormal_nobounds    type  knn15_hyp 0.8560    0.8420 2201.3963
+PVAE_d2_c1.0_WrappedNormal_nobounds subtype     logreg 0.3667    0.1030 2201.3963
+PVAE_d2_c1.0_WrappedNormal_nobounds subtype      knn15 0.5846    0.3591 2201.3963
+PVAE_d2_c1.0_WrappedNormal_nobounds subtype  knn15_hyp 0.5699    0.3247 2201.3963
+=== 23:59 pvae_d5_c1_nb_s3
+/tmp/pvae_d5_c1_nb_s3.out:====>             Test loss: 2133.1750 mlik: 0.0000
+/tmp/pvae_d5_c1_nb_s3.out:====>             Test loss: 2123.2707 mlik: 0.0000
+                              model    task classifier    acc  f1_macro      mlik
+PVAE_d5_c1.0_WrappedNormal_nobounds    type     logreg 0.9171    0.9059 2110.7975
+PVAE_d5_c1.0_WrappedNormal_nobounds    type      knn15 0.9194    0.9097 2110.7975
+PVAE_d5_c1.0_WrappedNormal_nobounds    type  knn15_hyp 0.9159    0.9043 2110.7975
+PVAE_d5_c1.0_WrappedNormal_nobounds subtype     logreg 0.6250    0.4102 2110.7975
+PVAE_d5_c1.0_WrappedNormal_nobounds subtype      knn15 0.6305    0.4052 2110.7975
+PVAE_d5_c1.0_WrappedNormal_nobounds subtype  knn15_hyp 0.6333    0.4177 2110.7975
+=== 00:03 pvae_d10_c1_nb_s3
+/tmp/pvae_d10_c1_nb_s3.out:====>             Test loss: 2111.8788 mlik: 0.0000
+/tmp/pvae_d10_c1_nb_s3.out:====>             Test loss: 2100.3917 mlik: 0.0000
+                               model    task classifier    acc  f1_macro      mlik
+PVAE_d10_c1.0_WrappedNormal_nobounds    type     logreg 0.9355    0.9273 2088.5108
+PVAE_d10_c1.0_WrappedNormal_nobounds    type      knn15 0.9268    0.9174 2088.5108
+PVAE_d10_c1.0_WrappedNormal_nobounds    type  knn15_hyp 0.9171    0.9055 2088.5108
+PVAE_d10_c1.0_WrappedNormal_nobounds subtype     logreg 0.7068    0.5360 2088.5108
+PVAE_d10_c1.0_WrappedNormal_nobounds subtype      knn15 0.6645    0.4560 2088.5108
+PVAE_d10_c1.0_WrappedNormal_nobounds subtype  knn15_hyp 0.6379    0.4282 2088.5108
+=== 00:07 FIN

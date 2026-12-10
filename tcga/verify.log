@@ -1,0 +1,91 @@
+== 1. Les poids changent-ils ? (VAE d2 graine 1, tache type)
+  probe: poids charges = poids pre-entraines : True
+  probe: tenseurs modifies apres entrainement : 0 / 10 [] | acc 0.587
+  finetune: poids charges = poids pre-entraines : True
+  finetune: tenseurs modifies apres entrainement : 6 / 10 ['enc.0.0.weight', 'enc.0.0.bias', 'enc.1.0.weight', 'enc.1.0.bias'] | acc 0.9044
+
+== 2. Mode scratch : initialisation aleatoire ?
+  scratch == pre-entraine : False
+  scratch graine 1 == scratch graine 1 (reproductible) : True
+  scratch graine 1 == scratch graine 101 : False
+
+== 3. Les 108 fine-tunings
+  lignes : 108 | combinaisons uniques (config, graine, mode, tache) : 108
+  graines par config : {'PVAE_d10_c1.0_nobounds': [1, 2, 3], 'PVAE_d2_c1.0_nobounds': [1, 2, 3], 'PVAE_d5_c1.0_nobounds': [1, 2, 3], 'VAE_d10': [1, 2, 3], 'VAE_d2': [1, 2, 3], 'VAE_d5': [1, 2, 3]}
+  lignes avec metriques strictement identiques a une autre : 0
+  chaque ligne pointe vers un run existant de la meme graine : True
+
+== 4. Tableau complet (moyenne +/- ecart-type sur 3 graines)
+                                         n    acc  acc_sd     f1  f1_sd
+task    config                 mode                                    
+subtype PVAE_d10_c1.0_nobounds finetune  3  0.718   0.014  0.552  0.050
+                               probe     3  0.560   0.035  0.294  0.040
+                               scratch   3  0.729   0.008  0.562  0.016
+        PVAE_d2_c1.0_nobounds  finetune  3  0.294   0.020  0.052  0.009
+                               probe     3  0.146   0.129  0.023  0.020
+                               scratch   3  0.295   0.012  0.052  0.007
+        PVAE_d5_c1.0_nobounds  finetune  3  0.604   0.044  0.314  0.063
+                               probe     3  0.303   0.137  0.081  0.055
+                               scratch   3  0.552   0.059  0.261  0.053
+        RAW_2000genes_logreg   raw       1  0.780     NaN  0.681    NaN
+        VAE_d10                finetune  3  0.715   0.013  0.561  0.026
+                               probe     3  0.619   0.053  0.397  0.106
+                               scratch   3  0.717   0.025  0.558  0.035
+        VAE_d2                 finetune  3  0.451   0.028  0.240  0.034
+                               probe     3  0.182   0.120  0.032  0.023
+                               scratch   3  0.472   0.022  0.231  0.030
+        VAE_d5                 finetune  3  0.671   0.026  0.474  0.036
+                               probe     3  0.515   0.021  0.220  0.034
+                               scratch   3  0.651   0.025  0.463  0.045
+type    PVAE_d10_c1.0_nobounds finetune  3  0.967   0.001  0.962  0.001
+                               probe     3  0.919   0.004  0.907  0.004
+                               scratch   3  0.969   0.002  0.964  0.002
+        PVAE_d2_c1.0_nobounds  finetune  3  0.757   0.016  0.635  0.024
+                               probe     3  0.497   0.059  0.344  0.060
+                               scratch   3  0.709   0.038  0.569  0.036
+        PVAE_d5_c1.0_nobounds  finetune  3  0.961   0.003  0.956  0.004
+                               probe     3  0.877   0.009  0.856  0.012
+                               scratch   3  0.965   0.003  0.960  0.003
+        RAW_2000genes_logreg   raw       1  0.965     NaN  0.960    NaN
+        VAE_d10                finetune  3  0.956   0.003  0.951  0.003
+                               probe     3  0.921   0.014  0.909  0.018
+                               scratch   3  0.958   0.005  0.953  0.005
+        VAE_d2                 finetune  3  0.885   0.022  0.868  0.026
+                               probe     3  0.623   0.031  0.481  0.033
+                               scratch   3  0.902   0.006  0.890  0.009
+        VAE_d5                 finetune  3  0.954   0.003  0.947  0.004
+                               probe     3  0.884   0.004  0.861  0.004
+                               scratch   3  0.951   0.004  0.945  0.005
+  valeurs par graine, PVAE d2 type (finetune / scratch) :
+mode  finetune  scratch
+seed                   
+1        0.760    0.732
+2        0.771    0.730
+3        0.739    0.665
+  valeurs par graine, VAE d2 type :
+mode  finetune  scratch
+seed                   
+1        0.904    0.910
+2        0.861    0.897
+3        0.888    0.900
+
+== 5. NLL sur le vrai test
+  modeles : 32 | K_iwae : [500] | n_elbo : [10] | n_test : [1870] | test dans meta : 1870
+
+== 6. Role de la validation interne dans main.py (lignes pertinentes)
+  16: from utils import Logger, Timer, save_model, save_vars, probe_infnan
+  149: def test(epoch, agg):
+  176: if not args.skip_test: test(epoch, agg)
+  178: save_model(model, runPath + '/model.rar')
+  179: save_vars(agg, runPath + '/losses.rar')
+
+== 7. Sonde lineaire torch vs regression logistique sklearn (meme encodeur, tache type)
+              run  sk_100%_standardise  sk_85%_standardise  sk_85%_brut  torch_probe_85%_brut  norme_moy_features
+        vae_d2_s1                0.779               0.757        0.819                 0.587                2.19
+ pvae_d2_c1_nb_s1                0.794               0.775        0.770                 0.482                1.20
+       vae_d10_s1                0.944               0.942        0.942                 0.916                3.43
+pvae_d10_c1_nb_s1                0.938               0.939        0.934                 0.916                1.42
+
+== 8. Runs utilises par les figures et la hierarchie
+  figures : ['convergence.png', 'latent_pvae_d2_c0.3.png', 'latent_pvae_d2_c1.png', 'latent_pvae_d2_c3.png', 'latent_vae_d2_s1.png']
+  configurations dans hierarchy.csv : ['PVAE c=0.3 d2', 'PVAE c=1.0 d10', 'PVAE c=1.0 d10 Geo', 'PVAE c=1.0 d2', 'PVAE c=1.0 d2 Geo', 'PVAE c=1.0 d5', 'PVAE c=1.0 d5 Geo', 'PVAE c=3.0 d2', 'VAE d10', 'VAE d2', 'VAE d5']
