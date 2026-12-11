@@ -11,7 +11,8 @@ Usage : python test_nll.py <run> [<run> ...]   ->  ajoute a tcga/test_metrics.cs
 import os, sys
 import numpy as np, pandas as pd, torch
 
-W = os.path.expanduser('~/workdir')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from paths import W, D, R, E, EM, FIG, safe_append
 sys.path[:0] = [f'{W}/pvae', f'{W}/pvae/pvae']
 import models, objectives
 
@@ -19,8 +20,8 @@ torch.distributions.Distribution.set_default_validate_args(False)
 K_IWAE = int(os.environ.get('K_IWAE', 500))
 N_ELBO = int(os.environ.get('N_ELBO', 10))
 dev = 'cuda' if torch.cuda.is_available() else 'cpu'
-X = np.load(f'{W}/tcga/X.npy')
-meta = pd.read_csv(f'{W}/tcga/meta.csv', keep_default_na=False)
+X = np.load(f'{D}/X.npy')
+meta = pd.read_csv(f'{D}/meta.csv', keep_default_na=False)
 te = (meta['split'] == 'test').to_numpy()
 
 rows = []
@@ -53,5 +54,5 @@ for run in sys.argv[1:]:
                      neg_elbo=(rec + kl) / n, nll_iwae=nll / n, K_iwae=K_IWAE, n_elbo=N_ELBO))
     print(rows[-1], flush=True)
 
-out = f'{W}/tcga/test_metrics.csv'
-pd.DataFrame(rows).to_csv(out, mode='a', header=not os.path.exists(out), index=False)
+out = f'{R}/test_metrics.csv'
+safe_append(pd.DataFrame(rows), out)

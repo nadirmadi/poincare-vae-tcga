@@ -29,10 +29,10 @@ Classifieurs entraines sur la partie fine-tuning, evalues sur le test. logreg = 
 | PCA_d5 | logreg | 1 | 0.779 |  | 0.757 |  |
 | PVAE_d10_c1.0_WrappedNormal | knn15 | 3 | 0.928 | 0.003 | 0.919 | 0.004 |
 | PVAE_d10_c1.0_WrappedNormal | knn15_hyp | 3 | 0.905 | 0.013 | 0.895 | 0.012 |
-| PVAE_d10_c1.0_WrappedNormal | logreg | 3 | 0.938 | 0.002 | 0.930 | 0.002 |
+| PVAE_d10_c1.0_WrappedNormal | logreg | 3 | 0.938 | 0.001 | 0.930 | 0.001 |
 | PVAE_d10_c1.0_WrappedNormal_Geo | knn15 | 1 | 0.920 |  | 0.908 |  |
 | PVAE_d10_c1.0_WrappedNormal_Geo | knn15_hyp | 1 | 0.919 |  | 0.910 |  |
-| PVAE_d10_c1.0_WrappedNormal_Geo | logreg | 1 | 0.926 |  | 0.915 |  |
+| PVAE_d10_c1.0_WrappedNormal_Geo | logreg | 1 | 0.927 |  | 0.915 |  |
 | PVAE_d10_c1.0_WrappedNormal_nobounds | knn15 | 3 | 0.929 | 0.002 | 0.919 | 0.002 |
 | PVAE_d10_c1.0_WrappedNormal_nobounds | knn15_hyp | 3 | 0.921 | 0.006 | 0.911 | 0.007 |
 | PVAE_d10_c1.0_WrappedNormal_nobounds | logreg | 3 | 0.939 | 0.004 | 0.931 | 0.004 |
@@ -44,13 +44,13 @@ Classifieurs entraines sur la partie fine-tuning, evalues sur le test. logreg = 
 | PVAE_d2_c1.0_WrappedNormal | logreg | 3 | 0.828 | 0.014 | 0.787 | 0.021 |
 | PVAE_d2_c1.0_WrappedNormal_Geo | knn15 | 1 | 0.876 |  | 0.859 |  |
 | PVAE_d2_c1.0_WrappedNormal_Geo | knn15_hyp | 1 | 0.872 |  | 0.856 |  |
-| PVAE_d2_c1.0_WrappedNormal_Geo | logreg | 1 | 0.741 |  | 0.699 |  |
+| PVAE_d2_c1.0_WrappedNormal_Geo | logreg | 1 | 0.742 |  | 0.700 |  |
 | PVAE_d2_c1.0_WrappedNormal_nobounds | knn15 | 3 | 0.861 | 0.016 | 0.841 | 0.019 |
 | PVAE_d2_c1.0_WrappedNormal_nobounds | knn15_hyp | 3 | 0.854 | 0.016 | 0.836 | 0.021 |
 | PVAE_d2_c1.0_WrappedNormal_nobounds | logreg | 3 | 0.819 | 0.023 | 0.777 | 0.035 |
-| PVAE_d2_c3.0_WrappedNormal | knn15 | 1 | 0.835 |  | 0.808 |  |
-| PVAE_d2_c3.0_WrappedNormal | knn15_hyp | 1 | 0.785 |  | 0.754 |  |
-| PVAE_d2_c3.0_WrappedNormal | logreg | 1 | 0.807 |  | 0.750 |  |
+| PVAE_d2_c3.0_WrappedNormal | knn15 | 1 | 0.836 |  | 0.811 |  |
+| PVAE_d2_c3.0_WrappedNormal | knn15_hyp | 1 | 0.719 |  | 0.652 |  |
+| PVAE_d2_c3.0_WrappedNormal | logreg | 1 | 0.802 |  | 0.752 |  |
 | PVAE_d5_c1.0_WrappedNormal | knn15 | 3 | 0.911 | 0.007 | 0.902 | 0.007 |
 | PVAE_d5_c1.0_WrappedNormal | knn15_hyp | 3 | 0.880 | 0.009 | 0.869 | 0.007 |
 | PVAE_d5_c1.0_WrappedNormal | logreg | 3 | 0.905 | 0.008 | 0.893 | 0.009 |
@@ -63,7 +63,7 @@ Classifieurs entraines sur la partie fine-tuning, evalues sur le test. logreg = 
 | VAE_d10 | knn15 | 3 | 0.928 | 0.002 | 0.919 | 0.004 |
 | VAE_d10 | logreg | 3 | 0.943 | 0.001 | 0.936 | 0.001 |
 | VAE_d2 | knn15 | 3 | 0.870 | 0.007 | 0.850 | 0.010 |
-| VAE_d2 | logreg | 3 | 0.792 | 0.035 | 0.742 | 0.042 |
+| VAE_d2 | logreg | 3 | 0.792 | 0.035 | 0.742 | 0.043 |
 | VAE_d5 | knn15 | 3 | 0.911 | 0.001 | 0.899 | 0.002 |
 | VAE_d5 | logreg | 3 | 0.908 | 0.004 | 0.895 | 0.006 |
 
@@ -79,13 +79,13 @@ Classifieurs entraines sur la partie fine-tuning, evalues sur le test. logreg = 
 | PCA_d5 | logreg | 1 | 0.510 |  | 0.251 |  |
 | PVAE_d10_c1.0_WrappedNormal | knn15 | 3 | 0.667 | 0.009 | 0.450 | 0.015 |
 | PVAE_d10_c1.0_WrappedNormal | knn15_hyp | 3 | 0.635 | 0.016 | 0.428 | 0.021 |
-| PVAE_d10_c1.0_WrappedNormal | logreg | 3 | 0.713 | 0.008 | 0.551 | 0.012 |
+| PVAE_d10_c1.0_WrappedNormal | logreg | 3 | 0.713 | 0.008 | 0.551 | 0.011 |
 | PVAE_d10_c1.0_WrappedNormal_Geo | knn15 | 1 | 0.623 |  | 0.392 |  |
 | PVAE_d10_c1.0_WrappedNormal_Geo | knn15_hyp | 1 | 0.633 |  | 0.436 |  |
 | PVAE_d10_c1.0_WrappedNormal_Geo | logreg | 1 | 0.651 |  | 0.462 |  |
 | PVAE_d10_c1.0_WrappedNormal_nobounds | knn15 | 3 | 0.660 | 0.011 | 0.449 | 0.014 |
 | PVAE_d10_c1.0_WrappedNormal_nobounds | knn15_hyp | 3 | 0.640 | 0.002 | 0.424 | 0.007 |
-| PVAE_d10_c1.0_WrappedNormal_nobounds | logreg | 3 | 0.707 | 0.001 | 0.542 | 0.005 |
+| PVAE_d10_c1.0_WrappedNormal_nobounds | logreg | 3 | 0.707 | 0.001 | 0.542 | 0.006 |
 | PVAE_d2_c0.3_WrappedNormal | knn15 | 1 | 0.567 |  | 0.306 |  |
 | PVAE_d2_c0.3_WrappedNormal | knn15_hyp | 1 | 0.567 |  | 0.309 |  |
 | PVAE_d2_c0.3_WrappedNormal | logreg | 1 | 0.378 |  | 0.126 |  |
@@ -98,12 +98,12 @@ Classifieurs entraines sur la partie fine-tuning, evalues sur le test. logreg = 
 | PVAE_d2_c1.0_WrappedNormal_nobounds | knn15 | 3 | 0.578 | 0.011 | 0.336 | 0.023 |
 | PVAE_d2_c1.0_WrappedNormal_nobounds | knn15_hyp | 3 | 0.569 | 0.011 | 0.320 | 0.009 |
 | PVAE_d2_c1.0_WrappedNormal_nobounds | logreg | 3 | 0.361 | 0.019 | 0.103 | 0.018 |
-| PVAE_d2_c3.0_WrappedNormal | knn15 | 1 | 0.553 |  | 0.310 |  |
-| PVAE_d2_c3.0_WrappedNormal | knn15_hyp | 1 | 0.504 |  | 0.242 |  |
-| PVAE_d2_c3.0_WrappedNormal | logreg | 1 | 0.377 |  | 0.128 |  |
+| PVAE_d2_c3.0_WrappedNormal | knn15 | 1 | 0.556 |  | 0.316 |  |
+| PVAE_d2_c3.0_WrappedNormal | knn15_hyp | 1 | 0.489 |  | 0.229 |  |
+| PVAE_d2_c3.0_WrappedNormal | logreg | 1 | 0.374 |  | 0.127 |  |
 | PVAE_d5_c1.0_WrappedNormal | knn15 | 3 | 0.636 | 0.011 | 0.418 | 0.021 |
 | PVAE_d5_c1.0_WrappedNormal | knn15_hyp | 3 | 0.606 | 0.013 | 0.388 | 0.018 |
-| PVAE_d5_c1.0_WrappedNormal | logreg | 3 | 0.608 | 0.002 | 0.368 | 0.013 |
+| PVAE_d5_c1.0_WrappedNormal | logreg | 3 | 0.608 | 0.002 | 0.368 | 0.014 |
 | PVAE_d5_c1.0_WrappedNormal_Geo | knn15 | 1 | 0.614 |  | 0.398 |  |
 | PVAE_d5_c1.0_WrappedNormal_Geo | knn15_hyp | 1 | 0.595 |  | 0.361 |  |
 | PVAE_d5_c1.0_WrappedNormal_Geo | logreg | 1 | 0.590 |  | 0.344 |  |
@@ -248,7 +248,7 @@ r_sain / r_tum = distance moyenne au centre (geometrie du modele) des tissus sai
 | PVAE c=1.0 d5 | 3 | 3.457 | 3.076 | 0.565 | 0.052 | 0.667 | 0.061 |
 | PVAE c=1.0 d5 Geo | 1 | 3.211 | 2.968 | 0.514 |  | 0.611 |  |
 | PVAE c=1.0 d5 nobounds | 3 | 3.136 | 2.540 | 0.502 | 0.009 | 0.589 | 0.021 |
-| PVAE c=3.0 d2 | 1 | 2.678 | 2.218 | 0.274 |  | 0.405 |  |
+| PVAE c=3.0 d2 | 1 | 3.136 | 2.517 | 0.334 |  | 0.470 |  |
 | VAE d10 | 3 | 3.833 | 3.365 | 0.529 | 0.003 | 0.636 | 0.001 |
 | VAE d2 | 3 | 2.529 | 2.186 | 0.167 | 0.010 | 0.210 | 0.012 |
 | VAE d5 | 3 | 3.313 | 2.720 | 0.353 | 0.009 | 0.445 | 0.017 |

@@ -1,0 +1,64 @@
+=== 2026-12-11 08:21:02 debut : projet /home/infallible_almeida/projet_final, python /home/infallible_almeida/projet_final/venv-gpu/bin/python, sortie /home/infallible_almeida/projet_final/reproductions/test11dec_b_quick, modeles /home/infallible_almeida/projet_final/pvae/experiments/test11dec_b_quick, QUICK=1
+torch 2.14.1+cu126 | GPU : Tesla V100S-PCIE-32GB
+commit du depot : inconnu (pas de .git)
+=== 2026-12-11 08:21:04 0. donnees (regenerees dans /home/infallible_almeida/projet_final/reproductions/test11dec_b_quick/prep puis comparees)
+Controles : expression 9349 x 19887, min 0, max 293869, zeros 12.3% ; NaN 0, inf 0, negatives 0 ; etiquettes : 10374 lignes, 0 sampleID repetes (etiquettes identiques), 0 conflits
+Echantillons : 9349 | genes gardes : 2000 | X : (9349, 2000)
+sample_type  Normal  Tumour   All
+split                            
+finetune        134    1736  1870
+pretrain        401    5208  5609
+test            134    1736  1870
+All             669    8680  9349
+Patients par partie : {'finetune': 1728, 'pretrain': 5181, 'test': 1726}
+Sous-types valides (tumeurs) : 5587 | classes : 67
+Ecrit dans /home/infallible_almeida/projet_final/reproductions/test11dec_b_quick/prep : tcga/X.npy, tcga/meta.csv, tcga/info.json, tcga/standardization.npz, pvae/data/tcga_pretrain.csv
+   tcga/X.npy identique a celui du projet
+   tcga/meta.csv identique a celui du projet
+   pvae/data/tcga_pretrain.csv identique a celui du projet
+=== 2026-12-11 08:21:39 1. reproduction MNIST (commandes du README de pvae : float32, sans bornes)
+=== 2026-12-11 08:21:39 entrainement mnist/vae_d2_s1
+=== 2026-12-11 08:22:08 entrainement mnist/pvae_c0.7_geo_d2_s1
+====>             Test loss: 162.6018 mlik: 161.4067
+====>             Test loss: 166.6869 mlik: 165.5011
+=== 2026-12-11 08:22:53 2. pre-entrainement SSL sur TCGA (float64) + evaluation de l'encodeur gele
+=== 2026-12-11 08:22:53 entrainement tcga/vae_d2_s1
+PCA_d2 subtype     logreg 0.3180    0.0768       NaN
+PCA_d2 subtype      knn15 0.3686    0.1636       NaN
+=== 2026-12-11 08:23:16 entrainement tcga/pvae_d2_c1_nb_s1
+PVAE_d2_c1.0_WrappedNormal_nobounds subtype      knn15 0.3943    0.1841 2455.2817
+PVAE_d2_c1.0_WrappedNormal_nobounds subtype  knn15_hyp 0.3778    0.1679 2455.2817
+=== 2026-12-11 08:23:39 entrainement tcga/pvae_d2_c1
+PVAE_d2_c1.0_WrappedNormal subtype      knn15 0.3860    0.1945 2460.4825
+PVAE_d2_c1.0_WrappedNormal subtype  knn15_hyp 0.3732    0.1782 2460.4825
+=== 2026-12-11 08:24:03 entrainement tcga/pvae_d2_c1_geo
+PVAE_d2_c1.0_WrappedNormal_Geo subtype      knn15 0.4476    0.2095 2422.5838
+PVAE_d2_c1.0_WrappedNormal_Geo subtype  knn15_hyp 0.4393    0.2277 2422.5838
+=== 2026-12-11 08:24:27 entrainement tcga/pvae_d2_c0.3
+PVAE_d2_c0.3_WrappedNormal subtype      knn15 0.3943    0.1955 2460.3264
+PVAE_d2_c0.3_WrappedNormal subtype  knn15_hyp 0.3980    0.2032 2460.3264
+=== 2026-12-11 08:24:50 entrainement tcga/pvae_d2_c3
+PVAE_d2_c3.0_WrappedNormal subtype      knn15 0.3658    0.1803 2460.4499
+PVAE_d2_c3.0_WrappedNormal subtype  knn15_hyp 0.3199    0.1149 2460.4499
+=== 2026-12-11 08:25:14 3. tableaux encodeur gele
+=== 2026-12-11 08:25:15 4. hierarchie et figures
+=== 2026-12-11 08:25:22 5. metriques generatives sur le vrai test (K_IWAE=10, N_ELBO=1)
+{'config': 'VAE_d2', 'seed': 1, 'run': '2026-12-11T08_22_58.113323k7oxe60w', 'n_test': 1870, 'recon': 2452.8587401217974, 'kl': 8.220338961594782, 'neg_elbo': 2461.079079083392, 'nll_iwae': 2457.954323050044, 'K_iwae': 10, 'n_elbo': 1}
+=== 2026-12-11 08:25:30 6. convergence et decoupage interne
+      pvae_d2_c1     1 PoincareBall Wrapped     3926   1683          1653                           178 10.58 -5895195086893421735
+pvae_d2_c1_nb_s1     1 PoincareBall Wrapped     3926   1683          1653                           178 10.58 -5895195086893421735
+  pvae_d2_c1_geo     1 PoincareBall     Geo     3926   1683          1653                           178 10.58 -5895195086893421735
+=== 2026-12-11 08:26:28 7. fine-tuning : probe / finetune / scratch + reference sur les genes pretraites
+Ecrit : /home/infallible_almeida/projet_final/reproductions/test11dec_b_quick/resultats/finetune_results.csv (12 lignes)
+=== 2026-12-11 08:27:20 8. verification et tableaux
+Ecrit : /home/infallible_almeida/projet_final/reproductions/test11dec_b_quick/RESULTATS.md
+=== 2026-12-11 08:27:29 9. controle des effectifs
+   OK  runs TCGA : 6
+   OK  runs MNIST : 2
+   OK  lignes results.csv (VAE x4, PVAE x6, PCA x4 par dimension) : 38
+   OK  lignes test_metrics.csv : 6
+   OK  configurations distinctes dans results.csv (VAE+PVAE+PCA) : 7
+   OK  lignes Geo dans results.csv : 6
+   OK  lignes hierarchy.csv : 6
+   OK  lignes finetune_results.csv (2 references + 2 modeles x dims x graines x 3 modes x 2 taches) : 14
+=== 2026-12-11 08:27:32 FIN : resultats dans /home/infallible_almeida/projet_final/reproductions/test11dec_b_quick (RESULTATS.md, resultats/, figures/, logs/), modeles dans /home/infallible_almeida/projet_final/pvae/experiments/test11dec_b_quick

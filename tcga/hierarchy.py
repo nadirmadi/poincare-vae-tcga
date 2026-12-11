@@ -8,7 +8,8 @@ Avec la geometrie du modele (distance hyperbolique pour le PVAE, euclidienne sin
 import json, os, sys
 import numpy as np, pandas as pd
 
-W = os.path.expanduser('~/workdir')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from paths import W, D, R, E, EM, FIG, safe_append
 
 
 def dist_matrix(Z, c):
@@ -51,5 +52,5 @@ for run in sys.argv[1:]:
 
 df = pd.DataFrame(rows).round(3)
 print(df.to_string(index=False))
-out = f'{W}/tcga/hierarchy.csv'
-df.to_csv(out, mode='a', header=not os.path.exists(out), index=False)
+out = f'{R}/hierarchy.csv'
+safe_append(df, out)

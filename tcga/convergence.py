@@ -7,9 +7,12 @@ import numpy as np, pandas as pd, torch, matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-W = os.path.expanduser('~/workdir')
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from paths import W, D, R, E, EM, FIG, safe_append
+os.makedirs(FIG, exist_ok=True)
 rows, curves = [], {}
-for f in sorted(glob.glob(f'{W}/pvae/experiments/tcga/*/*/losses.rar')):
+for f in sorted(glob.glob(f'{E}/*/*/losses.rar')):
     run = os.path.dirname(f); a = json.load(open(f'{run}/args.json'))
     l = np.array(torch.load(f, weights_only=False)['train_loss'])
     hyp = a['manifold'] == 'PoincareBall'
@@ -22,16 +25,17 @@ for f in sorted(glob.glob(f'{W}/pvae/experiments/tcga/*/*/losses.rar')):
     if a['seed'] == 1:
         curves[cfg] = l
 df = pd.DataFrame(rows).sort_values(['config', 'seed'])
-df.to_csv(f'{W}/tcga/convergence.csv', index=False)
+df.to_csv(f'{R}/convergence.csv', index=False)
 print(df.groupby('config')[['loss_final', 'variation_20_dernieres_pct', 'variation_ep50_150_pct']].mean().round(3).to_string())
 
-fig, axes = plt.subplots(1, 3, figsize=(15, 4))
-for ax, d in zip(axes, [2, 5, 10]):
+dims = [d for d in [2, 5, 10] if any(f'_d{d}' in c for c in curves)]   # dimensions presentes (QUICK=1 : d = 2)
+fig, axes = plt.subplots(1, len(dims), figsize=(5 * len(dims), 4), squeeze=False)
+for ax, d in zip(axes[0], dims):
     for cfg, l in curves.items():
         if f'_d{d}' in cfg and ('_c1.0' in cfg or cfg.startswith('VAE')):
             ax.plot(np.arange(1, len(l) + 1), l, label=cfg, lw=1)
     ax.set_title(f'Dimension latente {d} (graine 1)'); ax.set_xlabel('epoch'); ax.set_ylabel('-ELBO (entrainement)')
     ax.set_ylim(None, np.percentile(np.concatenate([l for c, l in curves.items() if f'_d{d}' in c]), 95))
     ax.legend(fontsize=7)
-plt.tight_layout(); plt.savefig(f'{W}/figures/convergence.png', dpi=130)
+plt.tight_layout(); plt.savefig(f'{FIG}/convergence.png', dpi=130)
 print('Ecrit : figures/convergence.png, tcga/convergence.csv')

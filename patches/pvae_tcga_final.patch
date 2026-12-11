@@ -38,7 +38,7 @@ index 11b7fcd..74b36c2 100644
              batch_shape = torch.Size()
          else:
 diff --git a/pvae/main.py b/pvae/main.py
-index f1b014f..f556ee0 100644
+index f1b014f..88e727c 100644
 --- a/pvae/main.py
 +++ b/pvae/main.py
 @@ -77,6 +77,12 @@ parser.add_argument('--no-cuda', action='store_true', default=False, help='disab
@@ -54,6 +54,23 @@ index f1b014f..f556ee0 100644
  args.cuda = not args.no_cuda and torch.cuda.is_available()
  device = torch.device("cuda" if args.cuda else "cpu")
  args.prior_iso = args.prior_iso or args.posterior == 'RiemannianNormal'
+@@ -105,9 +111,14 @@ print('RunID:', runId)
+ with open('{}/args.json'.format(runPath), 'w') as fp:
+     json.dump(args.__dict__, fp)
+ with open('{}/args.txt'.format(runPath), 'w') as fp:
+-    git_hash = subprocess.check_output(['git', 'rev-parse', '--verify', 'HEAD'])
++    # [projet] le depot peut venir d'un ZIP GitHub (sans dossier .git) ou git peut etre absent : on n'echoue pas
++    try:
++        git_hash = subprocess.check_output(['git', 'rev-parse', '--verify', 'HEAD'],
++                                           stderr=subprocess.DEVNULL).decode('utf-8')
++    except (OSError, subprocess.CalledProcessError):
++        git_hash = 'unknown (pas de depot git)\n'
+     command = ' '.join(sys.argv[1:])
+-    fp.write(git_hash.decode('utf-8') + command)
++    fp.write(git_hash + command)
+ torch.save(args, '{}/args.rar'.format(runPath))
+ 
+ # Initialise model, optimizer, dataset loader and loss function
 diff --git a/pvae/models/architectures.py b/pvae/models/architectures.py
 index 05921fb..49745a1 100644
 --- a/pvae/models/architectures.py

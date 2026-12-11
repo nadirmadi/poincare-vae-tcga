@@ -1,12 +1,12 @@
 #!/bin/bash
 # Installation du projet Poincare VAE / TCGA depuis un environnement propre.
 # Prerequis : Linux x86_64, GPU NVIDIA (pilote compatible CUDA 12.6), python3.12, git.
-# Le projet doit etre dans ~/workdir (les scripts utilisent ce chemin).
-# Usage : cd ~/workdir && bash install.sh
+# Le projet peut etre n'importe ou (git clone, ZIP GitHub ou archive) : les scripts trouvent leur dossier tout seuls.
+# Usage : bash install.sh        (depuis le dossier du projet ou ailleurs)
 set -euo pipefail
-W=$HOME/workdir
+W="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$W"
-[ -f README.md ] && [ -d tcga ] && [ -d patches ] || { echo "Lancer depuis ~/workdir contenant README.md, tcga/ et patches/"; exit 1; }
+[ -f README.md ] && [ -d tcga ] && [ -d patches ] || { echo "install.sh doit etre dans le dossier du projet (README.md, tcga/, patches/)"; exit 1; }
 
 echo "== 1. environnement virtuel venv-gpu (Python 3.12)"
 [ -d venv-gpu ] || python3.12 -m venv venv-gpu
@@ -45,7 +45,7 @@ fi
 if [ -f data/label.parquet ] && [ -f data/mRNA_coding.omics.parquet ]; then
   echo "   donnees presentes"
 else
-  echo "   !! telecharger a la main label.parquet et mRNA_coding.omics.parquet dans ~/workdir/data (voir README, section 4)"
+  echo "   !! telecharger a la main label.parquet et mRNA_coding.omics.parquet dans $W/data (voir README, section Donnees)"
 fi
 
 echo "== 5. noyau Jupyter pour demo.ipynb"
@@ -61,4 +61,4 @@ print('torch', torch.__version__, '| CUDA disponible :', torch.cuda.is_available
       '|', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU', '| numpy', numpy.__version__)
 print('geoopt et pvae importes : OK')
 EOF
-echo "Installation terminee. Etape suivante : venv-gpu/bin/python tcga/prepare_tcga.py, puis bash reproduce_all.sh"
+echo "Installation terminee. Etapes suivantes : venv-gpu/bin/python tcga/prepare_tcga.py (si tcga/X.npy manque), puis demo.ipynb ou bash reproduce_all.sh"

@@ -5,9 +5,10 @@ Points : 1 poids probe/finetune | 2 init scratch | 3 unicite des 108 runs | 4 ta
 import copy, glob, json, os, re, sys
 import numpy as np, pandas as pd, torch
 
-W = os.path.expanduser('~/workdir')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from paths import W, D, R, E, EM, FIG, safe_append
 pd.set_option('display.width', 250)
-src = open(f'{W}/tcga/finetune.py').read().split('\nrows = []')[0]
+src = open(f'{W}/tcga/finetune.py').read().split("\nif __name__ == '__main__':")[0]
 exec(src)                                   # charge X, meta, tasks(), inner_split(), build(), train_eval() sans rien lancer
 
 
@@ -16,7 +17,7 @@ def same(sd1, sd2):
 
 
 def run_dir(name):
-    return sorted(glob.glob(f'{W}/pvae/experiments/tcga/{name}/*/'))[-1].rstrip('/')
+    return sorted(glob.glob(f'{E}/{name}/*/'))[-1].rstrip('/')
 
 
 print('== 1. Les poids changent-ils ? (VAE d2 graine 1, tache type)')
@@ -41,7 +42,7 @@ print('  scratch graine 1 == scratch graine 1 (reproductible) :', same(e1.state_
 print('  scratch graine 1 == scratch graine 101 :', same(e1.state_dict(), e3.state_dict()))
 
 print('\n== 3. Les 108 fine-tunings')
-f = pd.read_csv(f'{W}/tcga/finetune_results.csv')
+f = pd.read_csv(f'{R}/finetune_results.csv')
 ft = f[f['mode'] != 'raw']
 print('  lignes :', len(ft), '| combinaisons uniques (config, graine, mode, tache) :',
       len(ft.drop_duplicates(['config', 'seed', 'mode', 'task'])))
@@ -50,7 +51,7 @@ dup = ft.duplicated(['acc', 'f1_macro', 'val_f1', 'best_epoch'], keep=False)
 print('  lignes avec metriques strictement identiques a une autre :', int(dup.sum()))
 ok = True
 for _, r in ft.iterrows():
-    d = glob.glob(f"{W}/pvae/experiments/tcga/*/{r['run']}")
+    d = glob.glob(f"{E}/*/{r['run']}")
     aa = json.load(open(d[0] + '/args.json')) if d else None
     if not aa or aa['seed'] != r['seed']:
         ok = False
@@ -60,7 +61,7 @@ print('\n== 4. Tableau complet (moyenne +/- ecart-type sur 3 graines)')
 g = f.groupby(['task', 'config', 'mode'])
 t = g.agg(n=('acc', 'size'), acc=('acc', 'mean'), acc_sd=('acc', 'std'), f1=('f1_macro', 'mean'),
           f1_sd=('f1_macro', 'std')).round(3)
-print(t.to_string()); t.to_csv(f'{W}/tcga/finetune_summary.csv')
+print(t.to_string()); t.to_csv(f'{R}/finetune_summary.csv')
 print('  valeurs par graine, PVAE d2 type (finetune / scratch) :')
 print(ft[(ft.config.str.startswith('PVAE_d2')) & (ft.task == 'type') & (ft['mode'] != 'probe')]
       .pivot_table(index='seed', columns='mode', values='acc').round(3).to_string())
@@ -69,7 +70,7 @@ print(ft[(ft.config == 'VAE_d2') & (ft.task == 'type') & (ft['mode'] != 'probe')
       .pivot_table(index='seed', columns='mode', values='acc').round(3).to_string())
 
 print('\n== 5. NLL sur le vrai test')
-m = pd.read_csv(f'{W}/tcga/test_metrics.csv')
+m = pd.read_csv(f'{R}/test_metrics.csv')
 print('  modeles :', len(m), '| K_iwae :', sorted(m.K_iwae.unique()), '| n_elbo :', sorted(m.n_elbo.unique()),
       '| n_test :', sorted(m.n_test.unique()), '| test dans meta :', int((meta.split == 'test').sum()))
 
@@ -85,6 +86,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.metrics import accuracy_score
 rows = []
 for name in ['vae_d2_s1', 'pvae_d2_c1_nb_s1', 'vae_d10_s1', 'pvae_d10_c1_nb_s1']:
+    if not glob.glob(f'{E}/{name}/*/'):
+        continue                            # run absent (reproduction rapide QUICK=1)
     run = run_dir(name); a = torch.load(f'{run}/args.rar', weights_only=False)
     enc, man = build(a, a.seed, run)
     with torch.no_grad():
@@ -103,6 +106,6 @@ for name in ['vae_d2_s1', 'pvae_d2_c1_nb_s1', 'vae_d10_s1', 'pvae_d10_c1_nb_s1']
 print(pd.DataFrame(rows).to_string(index=False))
 
 print('\n== 8. Runs utilises par les figures et la hierarchie')
-print('  figures :', sorted(os.listdir(f'{W}/figures')))
-h = pd.read_csv(f'{W}/tcga/hierarchy.csv')
+print('  figures :', sorted(os.listdir(f'{FIG}')))
+h = pd.read_csv(f'{R}/hierarchy.csv')
 print('  configurations dans hierarchy.csv :', sorted(h.model.unique()))

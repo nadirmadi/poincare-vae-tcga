@@ -1,11 +1,13 @@
 """Regenere RESULTATS.md a partir des fichiers de resultats (aucun calcul nouveau, seulement des tableaux).
-Usage : python tcga/make_results_md.py   (depuis ~/workdir)  ->  RESULTATS.md
+Usage : python tcga/make_results_md.py  ->  RESULTATS.md (ou $RESULTATS_MD)
 """
 import glob, os, re
 import numpy as np, pandas as pd
 
-W = os.path.expanduser('~/workdir')
-T = f'{W}/tcga'
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from paths import W, D, R, E, EM, FIG, safe_append
+T = R                     # dossier des CSV de resultats (tcga/ par defaut)
 out = []
 
 
@@ -36,7 +38,7 @@ section('1. Reproduction MNIST (article, Table 2, dimension 2)',
         'Valeur = -log p(x) estimee par IWAE (5000 echantillons) sur le jeu de test MNIST, derniere epoch (80). '
         'Une seule graine. Article : VAE 144.5, P-VAE (c = 0.7, Wrapped, decodeur Geo) 143.8.')
 rows = []
-for log in sorted(glob.glob(f'{W}/pvae/experiments/mnist/*/*/run.log')):
+for log in sorted(glob.glob(f'{EM}/*/*/run.log')):
     m = re.findall(r'mlik: (-?[\d.]+)', open(log).read())
     rows.append(dict(run=log.split('/')[-3], nll_iwae_test=abs(float(m[-1])) if m else np.nan))
 if rows:
@@ -105,5 +107,6 @@ for name, title in [('convergence.csv', '6. Convergence (variation relative de l
         section(title)
         out.append(md(pd.read_csv(f)))
 
-open(f'{W}/RESULTATS.md', 'w').write('\n'.join(out) + '\n')
-print('Ecrit :', f'{W}/RESULTATS.md')
+OUT = os.environ.get('RESULTATS_MD', f'{W}/RESULTATS.md')
+open(OUT, 'w').write('\n'.join(out) + '\n')
+print('Ecrit :', OUT)

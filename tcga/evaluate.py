@@ -4,10 +4,14 @@ Encode tous les echantillons (moyenne mu de q(z|x)), entraine des classifieurs s
 fine-tuning et les evalue sur la partie test, pour deux taches :
   - type de cancer (tumeurs uniquement, 18 classes)
   - sous-type (tumeurs avec un sous-type connu)
-Ajoute les resultats a tcga/results.csv, sauvegarde latent.npz dans le run.
+Ajoute les resultats a <PVAE_RESULTS_DIR ou tcga>/results.csv, sauvegarde latent.npz dans le run.
 Une reference PCA (meme dimension) est ajoutee pour comparaison.
+Precision : le modele est recree dans la precision de son entrainement (args.pvae_f64 ; tous les runs TCGA sont
+en float64, valeur par defaut si l'option n'a pas ete enregistree) ; --dtype float32|float64 force une precision
+(utilise par precision_check.py). Avant le 11 dec. 2026, ce script recreait toujours le modele en float32.
+Options : --out FICHIER (CSV de sortie), --no-latent (ne pas reecrire latent.npz), --dtype.
 """
-import json, os, re, sys
+import argparse, json, os, re, sys
 import numpy as np, pandas as pd
 from sklearn.decomposition import PCA
 from sklearn.linear_model import LogisticRegression
@@ -16,9 +20,10 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-W = os.environ.get('WORKDIR', os.path.expanduser('~/workdir'))
-X = np.load(f'{W}/tcga/X.npy')
-meta = pd.read_csv(f'{W}/tcga/meta.csv', keep_default_na=False)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from paths import W, D, R, E, EM, FIG, safe_append
+X = np.load(f'{D}/X.npy')
+meta = pd.read_csv(f'{D}/meta.csv', keep_default_na=False)
 split = meta['split'].to_numpy()
 tumour = (meta['sample_type'] == 'Tumour').to_numpy()
 st_ok = meta['subtype_valid'].astype(str).eq('True').to_numpy()
@@ -74,17 +79,31 @@ def classify(Z, name, c=None):
     return rows
 
 
-def load_run(run):
+def run_dtype(args, force=None):
+    """Precision dans laquelle recreer le modele : celle de l'entrainement, sauf si force est donne."""
+    import torch
+    if force:
+        return {'float32': torch.float32, 'float64': torch.float64}[force]
+    return torch.float64 if getattr(args, 'pvae_f64', '1') == '1' else torch.float32
+
+
+def load_run(run, force_dtype=None):
     import torch
     sys.path[:0] = [f'{W}/pvae', f'{W}/pvae/pvae']
     import models
     args = torch.load(f'{run}/args.rar', weights_only=False)
     os.environ['PVAE_BOUNDS'] = getattr(args, 'pvae_bounds', '1')  # memes bornes qu'a l'entrainement
-    model = getattr(models, f'VAE_{args.model}')(args)
-    model.load_state_dict(torch.load(f'{run}/model.rar', weights_only=False, map_location='cpu'))
-    model.eval()
-    with torch.no_grad():
-        mu = model.enc(torch.from_numpy(X))[0].numpy()
+    dt = run_dtype(args, force_dtype)
+    old = torch.get_default_dtype()
+    torch.set_default_dtype(dt)                      # les constantes du modele (courbure, a priori) suivent
+    try:
+        model = getattr(models, f'VAE_{args.model}')(args)
+        model.load_state_dict(torch.load(f'{run}/model.rar', weights_only=False, map_location='cpu'))
+        model.eval()
+        with torch.no_grad():
+            mu = torch.cat([model.enc(b)[0] for b in torch.from_numpy(X).to(dt).split(1024)]).numpy()
+    finally:
+        torch.set_default_dtype(old)
     return mu, args
 
 
@@ -94,29 +113,49 @@ def mlik_of(run):
     return float(m[-1]) if m else np.nan
 
 
-all_rows = []
-res_path = f'{W}/tcga/results.csv'
-for run in sys.argv[1:]:
-    run = run.rstrip('/')
-    Z, a = load_run(run)
+def model_name(a):
     hyp = a.manifold == 'PoincareBall'
-    name = f"{'PVAE' if hyp else 'VAE'}_d{a.latent_dim}" + (f"_c{a.c}_{a.posterior}" if hyp else '') + ('_Geo' if a.dec == 'Geo' else '') + ('_nobounds' if hyp and getattr(a, 'pvae_bounds', '1') == '0' else '')
-    np.savez(f'{run}/latent.npz', mu=Z, split=split, cancer_type=meta['cancer_type'].to_numpy(),
-             subtype=meta['subtype'].to_numpy(), sample_type=meta['sample_type'].to_numpy())
-    rows = classify(Z, name, float(a.c) if hyp else None)
-    for r in rows:
-        r.update(run=os.path.basename(run), seed=a.seed, dec=a.dec, latent_dim=a.latent_dim, manifold=a.manifold,
-                 c=float(a.c) if hyp else 0.0, mlik=mlik_of(run))
-    all_rows += rows
-    done = pd.read_csv(res_path) if os.path.exists(res_path) else pd.DataFrame(columns=['model'])
-    pca_name = f'PCA_d{a.latent_dim}'
-    if pca_name not in set(done['model']) and pca_name not in {r['model'] for r in all_rows}:
-        P = PCA(a.latent_dim, random_state=0).fit(X[split == 'pretrain']).transform(X).astype(np.float32)
-        for r in classify(P, pca_name):
-            r.update(run='pca', latent_dim=a.latent_dim, manifold='PCA', c=np.nan, mlik=np.nan)
-            all_rows.append(r)
+    return f"{'PVAE' if hyp else 'VAE'}_d{a.latent_dim}" + (f"_c{a.c}_{a.posterior}" if hyp else '') + \
+        ('_Geo' if a.dec == 'Geo' else '') + ('_nobounds' if hyp and getattr(a, 'pvae_bounds', '1') == '0' else '')
 
-df = pd.DataFrame(all_rows)
-if os.path.exists(res_path): df = df.reindex(columns=pd.read_csv(res_path, nrows=0).columns)
-df.to_csv(res_path, mode='a', header=not os.path.exists(res_path), index=False)
-print(df[['model', 'task', 'classifier', 'acc', 'f1_macro', 'mlik']].to_string(index=False))
+
+COLUMNS = ['model', 'task', 'classifier', 'n_test', 'acc', 'f1_macro', 'run', 'latent_dim', 'manifold', 'c',
+           'mlik', 'seed', 'dec']                      # ordre de l'en-tete de tcga/results.csv
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('runs', nargs='+')
+    p.add_argument('--out', default=f'{R}/results.csv')
+    p.add_argument('--no-latent', action='store_true')
+    p.add_argument('--dtype', choices=['float32', 'float64'], default=None)
+    o = p.parse_args()
+    all_rows = []
+    res_path = o.out
+    for run in o.runs:
+        run = run.rstrip('/')
+        Z, a = load_run(run, o.dtype)
+        hyp = a.manifold == 'PoincareBall'
+        name = model_name(a)
+        if not o.no_latent:
+            np.savez(f'{run}/latent.npz', mu=Z, split=split, cancer_type=meta['cancer_type'].to_numpy(),
+                     subtype=meta['subtype'].to_numpy(), sample_type=meta['sample_type'].to_numpy())
+        rows = classify(Z, name, float(a.c) if hyp else None)
+        for r in rows:
+            r.update(run=os.path.basename(run), seed=a.seed, dec=a.dec, latent_dim=a.latent_dim, manifold=a.manifold,
+                     c=float(a.c) if hyp else 0.0, mlik=mlik_of(run))
+        all_rows += rows
+        done = pd.read_csv(res_path) if os.path.exists(res_path) else pd.DataFrame(columns=['model'])
+        pca_name = f'PCA_d{a.latent_dim}'
+        if pca_name not in set(done['model']) and pca_name not in {r['model'] for r in all_rows}:
+            P = PCA(a.latent_dim, random_state=0).fit(X[split == 'pretrain']).transform(X).astype(np.float32)
+            for r in classify(P, pca_name):
+                r.update(run='pca', latent_dim=a.latent_dim, manifold='PCA', c=np.nan, mlik=np.nan)
+                all_rows.append(r)
+    df = pd.DataFrame(all_rows)
+    safe_append(df, res_path, COLUMNS)
+    print(df[['model', 'task', 'classifier', 'acc', 'f1_macro', 'mlik']].to_string(index=False))
+
+
+if __name__ == '__main__':
+    main()

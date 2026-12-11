@@ -1,0 +1,31 @@
+{
+ "source": "pvae/experiments/mnist/*/*/run.log (derniere ligne mlik, IWAE)",
+ "runs": {
+  "pvae_c0.7_geo_d2_s1": {
+   "nll_iwae_test": 143.3989,
+   "nll_article": 143.8,
+   "manifold": "PoincareBall",
+   "c": 0.7,
+   "dec": "Geo",
+   "latent_dim": 2,
+   "epochs": 80,
+   "iwae_samples": 5000,
+   "seed": 1,
+   "float64": "0",
+   "bornes": "0"
+  },
+  "vae_d2_s1": {
+   "nll_iwae_test": 144.5069,
+   "nll_article": 144.5,
+   "manifold": "Euclidean",
+   "c": 1.0,
+   "dec": "Wrapped",
+   "latent_dim": 2,
+   "epochs": 80,
+   "iwae_samples": 5000,
+   "seed": 1,
+   "float64": "0",
+   "bornes": "0"
+  }
+ }
+}

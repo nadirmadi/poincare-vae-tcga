@@ -111,9 +111,14 @@ print('RunID:', runId)
 with open('{}/args.json'.format(runPath), 'w') as fp:
     json.dump(args.__dict__, fp)
 with open('{}/args.txt'.format(runPath), 'w') as fp:
-    git_hash = subprocess.check_output(['git', 'rev-parse', '--verify', 'HEAD'])
+    # [projet] le depot peut venir d'un ZIP GitHub (sans dossier .git) ou git peut etre absent : on n'echoue pas
+    try:
+        git_hash = subprocess.check_output(['git', 'rev-parse', '--verify', 'HEAD'],
+                                           stderr=subprocess.DEVNULL).decode('utf-8')
+    except (OSError, subprocess.CalledProcessError):
+        git_hash = 'unknown (pas de depot git)\n'
     command = ' '.join(sys.argv[1:])
-    fp.write(git_hash.decode('utf-8') + command)
+    fp.write(git_hash + command)
 torch.save(args, '{}/args.rar'.format(runPath))
 
 # Initialise model, optimizer, dataset loader and loss function

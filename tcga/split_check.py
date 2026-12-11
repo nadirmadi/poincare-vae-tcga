@@ -7,9 +7,10 @@ Usage : python split_check.py <run> [<run> ...]   -> tcga/split_check.csv
 import os, shlex, subprocess, sys
 import numpy as np, pandas as pd, torch
 
-W = os.path.expanduser('~/workdir')
-PY = f'{W}/venv-gpu/bin/python'
-meta = pd.read_csv(f'{W}/tcga/meta.csv', keep_default_na=False)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from paths import W, D, R, E, EM, FIG, safe_append
+PY = sys.executable                     # meme interpreteur que celui qui lance ce script
+meta = pd.read_csv(f'{D}/meta.csv', keep_default_na=False)
 pre = meta[meta['split'] == 'pretrain'].reset_index(drop=True)   # meme ordre que tcga_pretrain.csv
 pat = pre['patient'].to_numpy()
 
@@ -21,10 +22,12 @@ for run in sys.argv[1:]:
     i = cmd.index('--epochs'); cmd[i + 1] = '0'
     i = cmd.index('--name'); cmd[i + 1] = 'audit_split'
     out = f'/tmp/split_{os.path.basename(run)}.npy'
+    if os.path.exists(out):
+        os.remove(out)                       # jamais de fichier d'une execution precedente
     env = dict(os.environ, PVAE_F64=getattr(a, 'pvae_f64', '1'), PVAE_BOUNDS=getattr(a, 'pvae_bounds', '1'),
                PVAE_SAVE_SPLIT=out)
     subprocess.run([PY, 'pvae/main.py'] + cmd, cwd=f'{W}/pvae', env=env,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
     tr = np.load(out)
     va = np.setdiff1d(np.arange(len(pre)), tr)
     shared = np.isin(pat[va], pat[tr])
@@ -35,6 +38,6 @@ for run in sys.argv[1:]:
     print(rows[-1], flush=True)
 
 df = pd.DataFrame(rows)
-df.to_csv(f'{W}/tcga/split_check.csv', index=False)
+df.to_csv(f'{R}/split_check.csv', index=False)
 print(df.to_string(index=False))
 subprocess.run(['rm', '-rf', f'{W}/pvae/experiments/audit_split'])

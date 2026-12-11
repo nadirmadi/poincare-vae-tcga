@@ -123,3 +123,26 @@
   VAE d10 0.944, PVAE d10 0.938) ; distance au centre PVAE d2 graine 1 : sains 2.96, tumeurs 2.32.
 - Correction de lecture : meilleur score type = PVAE d10 scratch 0.969 +/- 0.002 (et non la logreg 0.965) ;
   meilleur sous-type = logreg sur les genes 0.780.
+
+# Finalisation (11 dec 2026, apres un audit externe du depot) : aucun VAE re-entraine
+- Copie de travail : ~/projet_final (le dossier ~/workdir n'a pas ete modifie ; sauvegarde des CSV :
+  archives/sauvegarde_avant_finalisation_20261211_0101.tar.gz et archives/md5_csv_avant_finalisation.txt).
+- Chemins portables : tcga/paths.py (dossier du projet = parent de tcga/ ; PVAE_RESULTS_DIR, PVAE_EXP_TCGA,
+  PVAE_FIG_DIR, RESULTATS_MD pour ecrire ailleurs). install.sh et reproduce_all.sh trouvent leur dossier tout seuls.
+- finetune.py : schema CSV fixe de 12 colonnes pour --raw et les autres modes (avant : --raw ecrivait 8 colonnes et les
+  autres modes 12 dans un autre ordre, d'ou finetune_results_brut.csv decale, corrige a la main le 10 dec.) ;
+  safe_append refuse d'ecrire sous un en-tete different (teste sur une copie de finetune_results_brut.csv : refus,
+  fichier inchange) ; options --out, --save-dir, --tasks, --modes ; float32 documente.
+- evaluate.py recreait les modeles en float32 : precision_check.py (32 runs) -> ecarts negligeables sauf PVAE c = 3
+  (kNN hyperbolique type 0.785 -> 0.719). evaluate.py corrige (precision de l'entrainement) ; 32 encodeurs geles
+  re-evalues (tcga/run_reeval_float64.sh) ; anciens fichiers dans tcga/archive_eval_float32/.
+- main.py : commit git facultatif (ZIP sans .git) ; split_check.py : plus de fichier /tmp perime, erreur si main.py echoue.
+- prepare_tcga.py : controles NaN / inf / negatifs / doublons / etiquettes contradictoires (tout conforme),
+  tcga/standardization.npz ; regenere X.npy, meta.csv, info.json, tcga_pretrain.csv identiques octet par octet.
+- reproduce_all.sh reecrit : arret a la premiere erreur, dossiers neufs reproductions/<TAG> et pvae/experiments/<TAG>,
+  verification des runs (un seul dossier neuf, model.rar, ligne mlik), comparaison des donnees, controle des effectifs ;
+  QUICK=1 pour un test rapide.
+- 5 fine-tunings relances avec --save-dir (checkpoints_finetune/) : valeurs identiques a finetune_results.csv.
+- results/mnist/ (json + images) ; notebook enrichi (exploration, MNIST, architecture, sous-type en direct, modele
+  fine-tune, MSE, graphiques des CSV) ; README (Quick Start, procedures, fichiers a recuperer, precision par etape,
+  drop_last, test consulte) ; dossier streamlit/ supprime (Hello World inutilise).
