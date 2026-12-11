@@ -33,7 +33,7 @@ entraîne seulement des **classifieurs légers** (régressions logistiques, quel
 **fine-tunés** sont relus depuis `checkpoints_finetune/`. Durée totale : environ 1 à 2 minutes sur GPU.
 
 **Parcours pour la soutenance (4 à 5 minutes)** : les sections marquées ★ suffisent
-(0, 1.1, 1.4, 2, 4, 6, 7, 9 et 10). Les autres sont **facultatives** (détails, à montrer si on pose la question).
+(0, 1.1, 1.4, 2, 4, 6, 7, 8, 9 et 10 ; la reconstruction, demandée par le sujet, en fait partie). Les autres sont **facultatives** (détails, à montrer si on pose la question).
 
 | | Section | Contenu |
 |---|---|---|
@@ -45,7 +45,7 @@ entraîne seulement des **classifieurs légers** (régressions logistiques, quel
 | | 5 | Géométrie hyperbolique, hiérarchie, voisins hyperboliques (facultative) |
 | ★ | 6 | Classification en direct (encodeur gelé) : type et sous-type |
 | ★ | 7 | Vrai fine-tuning : prédiction d'un modèle fine-tuné |
-| | 8 | Reconstruction et MSE (facultative) |
+| ★ | 8 | Reconstruction et MSE |
 | ★ | 9 | Résultats expérimentaux (graphiques tirés des CSV) |
 | ★ | 10 | Ce qu'il faut retenir |
 """)
@@ -103,6 +103,8 @@ Le dossier Drive du sujet fournit deux fichiers :
 
 Si les fichiers Parquet ne sont pas présents (ils ne sont pas dans le dépôt GitHub), on affiche les mêmes
 informations à partir des fichiers prétraités `tcga/meta.csv` et `tcga/X.npy`.
+On n'affiche que les colonnes utilisées par le projet (identifiants anonymisés TCGA, type de tissu, type, sous-type) :
+`label.parquet` contient aussi des données cliniques (survie, statut vital) que le projet n'utilise pas.
 """)
 code(r"""
 if need['data/*.parquet (données brutes, facultatif)']:
@@ -113,7 +115,9 @@ if need['data/*.parquet (données brutes, facultatif)']:
     cols = ['caseID'] + [c for c in sch.names if c != 'caseID'][:10]
     expr20 = pq.read_table(f'{W}/data/mRNA_coding.omics.parquet', columns=cols).slice(0, 20).to_pandas()
     print(f'label.parquet : {lab.shape[0]} lignes x {lab.shape[1]} colonnes')
-    display(Markdown('**20 premières lignes des étiquettes** (`label.parquet`)')); display(lab.head(20))
+    print('colonnes :', list(lab.columns), '(seules les colonnes utilisées sont affichées)')
+    display(Markdown('**20 premières lignes des étiquettes** (`label.parquet`)'))
+    display(lab[['sampleID', 'patient', 'sample_type', 'cancer_type', 'subtype']].head(20))
     print(f'mRNA_coding.omics.parquet : {nrows} échantillons x {len(sch.names) - 1} gènes (+ caseID)')
     display(Markdown('**20 premières lignes, 10 premiers gènes** (valeurs brutes)')); display(expr20)
 else:
@@ -287,8 +291,10 @@ md(r"""
 
 Distance au centre : d(0, z) = 2 artanh(√c ‖z‖) / √c, qui tend vers l'infini près du bord. Les mesures de hiérarchie
 (calculées sur tous les modèles, `tcga/hierarchy_summary.csv`) comparent les distances moyennes entre échantillons
-du même sous-type (st), du même type mais d'un autre sous-type (ty) et de types différents (= 1) :
-la hiérarchie est respectée si st < ty < 1. Enfin, on cherche les 5 plus proches voisins **hyperboliques** d'un
+du même type **et** du même sous-type (st), du même type mais d'un autre sous-type (ty) et de types différents (= 1),
+trois catégories disjointes : la hiérarchie est respectée si st < ty < 1. TCGA n'est pas un arbre strict : quatre
+sous-types (GI.CIN, GI.GS, GI.HM-SNV, GI.MSI) sont partagés par COAD et STAD ; ces paires COAD/STAD ne comptent que
+dans « types différents » (la colonne st_ancien donne l'ancienne mesure, qui les mélangeait aussi à st). Enfin, on cherche les 5 plus proches voisins **hyperboliques** d'un
 échantillon du test parmi le fine-tuning.
 """)
 code(r"""
@@ -319,7 +325,7 @@ L'encodeur pré-entraîné est **gelé** ; une régression logistique (quelques 
 à l'origine. Deux tâches, avec **les mêmes critères que `tcga/evaluate.py`** :
 * **type de cancer** : tumeurs, 18 classes ;
 * **sous-type** : tumeurs dont le sous-type est connu ; on garde les **61 sous-types** présents au moins 3 fois dans
-  le fine-tuning (6 échantillons du test appartenant à des sous-types plus rares sont exclus). Ces 61 classes ne
+  le fine-tuning (23 échantillons du test, appartenant à 6 sous-types plus rares, sont exclus). Ces 61 classes ne
   sont pas forcément toutes présentes dans le test : le F1 macro est calculé sur les classes présentes dans les
   vraies étiquettes ou les prédictions du test.
 """)
@@ -412,7 +418,7 @@ display(pd.DataFrame(rows).round(4))
 """)
 
 md(r"""
-## 8. Reconstruction (facultatif)
+## 8. Reconstruction ★
 
 Le décodeur renvoie une loi normale sur les 2000 gènes ; on compare sa moyenne aux vraies valeurs (z-scores) sur
 **les mêmes échantillons du test** pour le VAE et le P-VAE (un tirage de z, graine fixée) : erreur quadratique
@@ -518,7 +524,8 @@ md(r"""
 * **Pré-entraînement SSL** : pas de bénéfice systématique. Il aide le P-VAE en dimension 2 (75,7 % contre 70,9 %,
   pour les 3 graines) et un peu la dimension 5 pour les sous-types ; il n'aide pas le VAE en dimension 2 ; pas
   d'écart mesurable en dimension 10.
-* **Espace latent** : hiérarchie visible (même sous-type < même type < types différents) et tissus sains plus loin du
+* **Espace latent** : hiérarchie visible (même type et sous-type < même type < types différents ; TCGA n'est pas un
+  arbre strict, 4 sous-types étant partagés par COAD et STAD) et tissus sains plus loin du
   centre, pour le VAE comme pour le P-VAE ; la géométrie hyperbolique ne la rend pas plus marquée sur ces données.
 * **Limites** (détail dans le README) : 3 graines et un seul découpage patient, ablations sur une graine, NLL avec
   K = 500, test déjà consulté lors du choix des modèles finaux, validation interne de pvae par échantillon.

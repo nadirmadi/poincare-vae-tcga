@@ -1,7 +1,7 @@
 """Regenere RESULTATS.md a partir des fichiers de resultats (aucun calcul nouveau, seulement des tableaux).
 Usage : python tcga/make_results_md.py  ->  RESULTATS.md (ou $RESULTATS_MD)
 """
-import glob, os, re
+import glob, json, os, re
 import numpy as np, pandas as pd
 
 import sys
@@ -35,12 +35,16 @@ out.append('Fichier genere automatiquement par `tcga/make_results_md.py` a parti
 
 # 1. MNIST
 section('1. Reproduction MNIST (article, Table 2, dimension 2)',
-        'Valeur = -log p(x) estimee par IWAE (5000 echantillons) sur le jeu de test MNIST, derniere epoch (80). '
-        'Une seule graine. Article : VAE 144.5, P-VAE (c = 0.7, Wrapped, decodeur Geo) 143.8.')
+        'Valeur = -log p(x) estimee par IWAE sur le jeu de test MNIST a la derniere epoch ; nombre d epochs et '
+        'd echantillons IWAE lus dans args.json de chaque run (80 et 5000 pour nos resultats ; moins en mode QUICK=1, '
+        'valeurs alors non comparables a l article). Une seule graine. Article : VAE 144.5, P-VAE (c = 0.7, Wrapped, '
+        'decodeur Geo) 143.8.')
 rows = []
 for log in sorted(glob.glob(f'{EM}/*/*/run.log')):
     m = re.findall(r'mlik: (-?[\d.]+)', open(log).read())
-    rows.append(dict(run=log.split('/')[-3], nll_iwae_test=abs(float(m[-1])) if m else np.nan))
+    a = json.load(open(os.path.join(os.path.dirname(log), 'args.json')))
+    rows.append(dict(run=log.split('/')[-3], epochs=a['epochs'], iwae_samples=a['iwae_samples'],
+                     nll_iwae_test=abs(float(m[-1])) if m else np.nan))
 if rows:
     out.append(md(pd.DataFrame(rows), 2))
 
@@ -95,8 +99,10 @@ f = f'{T}/hierarchy_summary.csv'
 if os.path.exists(f):
     section('5. Hierarchie dans l espace latent (tcga/hierarchy_summary.csv)',
             'r_sain / r_tum = distance moyenne au centre (geometrie du modele) des tissus sains / tumeurs ; '
-            'st = distance moyenne entre echantillons du meme sous-type, ty = meme type mais autre sous-type, '
-            'divisees par la distance moyenne entre types differents (= 1). Hierarchie respectee si st < ty < 1.')
+            'st = distance moyenne entre echantillons du meme type ET du meme sous-type, ty = meme type mais autre sous-type, '
+            'divisees par la distance moyenne entre types differents (= 1) : trois categories disjointes. Hierarchie respectee '
+            'si st < ty < 1. st_ancien = ancienne definition (meme etiquette de sous-type, qui melait des paires COAD/STAD '
+            'partageant GI.CIN, GI.GS, GI.HM-SNV ou GI.MSI) ; 1111 tumeurs du test.')
     out.append(md(pd.read_csv(f)))
 
 # 6. convergence et decoupage interne

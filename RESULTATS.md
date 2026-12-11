@@ -5,12 +5,12 @@ Fichier genere automatiquement par `tcga/make_results_md.py` a partir des CSV de
 
 ## 1. Reproduction MNIST (article, Table 2, dimension 2)
 
-Valeur = -log p(x) estimee par IWAE (5000 echantillons) sur le jeu de test MNIST, derniere epoch (80). Une seule graine. Article : VAE 144.5, P-VAE (c = 0.7, Wrapped, decodeur Geo) 143.8.
+Valeur = -log p(x) estimee par IWAE sur le jeu de test MNIST a la derniere epoch ; nombre d epochs et d echantillons IWAE lus dans args.json de chaque run (80 et 5000 pour nos resultats ; moins en mode QUICK=1, valeurs alors non comparables a l article). Une seule graine. Article : VAE 144.5, P-VAE (c = 0.7, Wrapped, decodeur Geo) 143.8.
 
-| run | nll_iwae_test |
-|---|---|
-| pvae_c0.7_geo_d2_s1 | 143.40 |
-| vae_d2_s1 | 144.51 |
+| run | epochs | iwae_samples | nll_iwae_test |
+|---|---|---|---|
+| pvae_c0.7_geo_d2_s1 | 80 | 5000 | 143.40 |
+| vae_d2_s1 | 80 | 5000 | 144.51 |
 
 ## 2. Encodeur gele + classifieur sklearn (tcga/summary_seeds.csv)
 
@@ -234,24 +234,24 @@ Par echantillon de test (1870 echantillons, patients jamais vus) ; recon = -log 
 
 ## 5. Hierarchie dans l espace latent (tcga/hierarchy_summary.csv)
 
-r_sain / r_tum = distance moyenne au centre (geometrie du modele) des tissus sains / tumeurs ; st = distance moyenne entre echantillons du meme sous-type, ty = meme type mais autre sous-type, divisees par la distance moyenne entre types differents (= 1). Hierarchie respectee si st < ty < 1.
+r_sain / r_tum = distance moyenne au centre (geometrie du modele) des tissus sains / tumeurs ; st = distance moyenne entre echantillons du meme type ET du meme sous-type, ty = meme type mais autre sous-type, divisees par la distance moyenne entre types differents (= 1) : trois categories disjointes. Hierarchie respectee si st < ty < 1. st_ancien = ancienne definition (meme etiquette de sous-type, qui melait des paires COAD/STAD partageant GI.CIN, GI.GS, GI.HM-SNV ou GI.MSI) ; 1111 tumeurs du test.
 
-| model | n | r_sain | r_tum | st | st_sd | ty | ty_sd |
-|---|---|---|---|---|---|---|---|
-| PVAE c=0.3 d2 | 1 | 3.437 | 2.821 | 0.151 |  | 0.241 |  |
-| PVAE c=1.0 d10 | 3 | 3.106 | 2.983 | 0.702 | 0.008 | 0.794 | 0.015 |
-| PVAE c=1.0 d10 Geo | 1 | 2.800 | 2.440 | 0.645 |  | 0.689 |  |
-| PVAE c=1.0 d10 nobounds | 3 | 3.062 | 2.753 | 0.698 | 0.009 | 0.783 | 0.005 |
-| PVAE c=1.0 d2 | 3 | 3.169 | 2.362 | 0.204 | 0.023 | 0.297 | 0.025 |
-| PVAE c=1.0 d2 Geo | 1 | 3.939 | 2.880 | 0.305 |  | 0.414 |  |
-| PVAE c=1.0 d2 nobounds | 3 | 2.883 | 2.313 | 0.202 | 0.016 | 0.289 | 0.018 |
-| PVAE c=1.0 d5 | 3 | 3.457 | 3.076 | 0.565 | 0.052 | 0.667 | 0.061 |
-| PVAE c=1.0 d5 Geo | 1 | 3.211 | 2.968 | 0.514 |  | 0.611 |  |
-| PVAE c=1.0 d5 nobounds | 3 | 3.136 | 2.540 | 0.502 | 0.009 | 0.589 | 0.021 |
-| PVAE c=3.0 d2 | 1 | 3.136 | 2.517 | 0.334 |  | 0.470 |  |
-| VAE d10 | 3 | 3.833 | 3.365 | 0.529 | 0.003 | 0.636 | 0.001 |
-| VAE d2 | 3 | 2.529 | 2.186 | 0.167 | 0.010 | 0.210 | 0.012 |
-| VAE d5 | 3 | 3.313 | 2.720 | 0.353 | 0.009 | 0.445 | 0.017 |
+| model | n | r_sain | r_tum | st | st_sd | ty | ty_sd | st_ancien |
+|---|---|---|---|---|---|---|---|---|
+| PVAE c=0.3 d2 | 1 | 3.437 | 2.821 | 0.146 |  | 0.241 |  | 0.151 |
+| PVAE c=1.0 d10 | 3 | 3.106 | 2.983 | 0.691 | 0.015 | 0.794 | 0.015 | 0.702 |
+| PVAE c=1.0 d10 Geo | 1 | 2.800 | 2.440 | 0.617 |  | 0.689 |  | 0.644 |
+| PVAE c=1.0 d10 nobounds | 3 | 3.062 | 2.753 | 0.679 | 0.006 | 0.783 | 0.005 | 0.698 |
+| PVAE c=1.0 d2 | 3 | 3.169 | 2.362 | 0.189 | 0.013 | 0.297 | 0.024 | 0.204 |
+| PVAE c=1.0 d2 Geo | 1 | 3.939 | 2.880 | 0.283 |  | 0.414 |  | 0.305 |
+| PVAE c=1.0 d2 nobounds | 3 | 2.883 | 2.313 | 0.185 | 0.004 | 0.289 | 0.018 | 0.202 |
+| PVAE c=1.0 d5 | 3 | 3.457 | 3.076 | 0.554 | 0.054 | 0.667 | 0.061 | 0.565 |
+| PVAE c=1.0 d5 Geo | 1 | 3.210 | 2.968 | 0.497 |  | 0.611 |  | 0.514 |
+| PVAE c=1.0 d5 nobounds | 3 | 3.136 | 2.540 | 0.472 | 0.006 | 0.589 | 0.021 | 0.502 |
+| PVAE c=3.0 d2 | 1 | 3.136 | 2.517 | 0.351 |  | 0.470 |  | 0.334 |
+| VAE d10 | 3 | 3.833 | 3.365 | 0.501 | 0.002 | 0.636 | 0.001 | 0.530 |
+| VAE d2 | 3 | 2.529 | 2.186 | 0.140 | 0.006 | 0.210 | 0.012 | 0.167 |
+| VAE d5 | 3 | 3.313 | 2.720 | 0.322 | 0.007 | 0.445 | 0.017 | 0.353 |
 
 ## 6. Convergence (variation relative de la perte sur les 20 dernieres epochs)
 

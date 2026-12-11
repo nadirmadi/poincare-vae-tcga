@@ -78,10 +78,21 @@ Le notebook en a besoin :
 | `pvae/experiments/tcga/<run>/<date>/model.rar` (+ `args.rar`, `run.log`, …) | 9 Mo par run | archive **`pvae_tcga_modeles.tar.gz`** à joindre à la *Release* GitHub du dépôt (onglet *Releases*) ; à décompresser à la racine du projet : `tar xzf pvae_tcga_modeles.tar.gz` |
 | `checkpoints_finetune/*.pt` (5 modèles fine-tunés) | 12 Mo | inclus dans le dépôt ; recréables avec la commande du § Reproduire, étape 7 |
 
-Nous ne publions pas `tcga/X.npy` : il est dérivé des fichiers du dossier Drive du sujet, dont nous n'avons pas pu
-vérifier les conditions de redistribution (les données TCGA d'expression sont en accès ouvert, mais ces fichiers ont
-été préparés et distribués par l'enseignant). Il se régénère exactement à partir des fichiers Parquet. Les modèles
-sont mis en Release plutôt que dans git à cause de leur taille.
+**Redistribution des données (vérifiée le 11 déc. 2026).** Les niveaux d'expression ARNm et les annotations
+cliniques de TCGA sont des données dérivées en **accès ouvert** au NCI Genomic Data Commons (seules les données brutes,
+les génotypes et les mutations non validées sont en accès contrôlé). Le GDC n'impose aucune restriction à l'analyse ou
+à la publication des données ouvertes, à part l'interdiction de toute tentative de ré-identification des participants,
+et demande de citer la source. Sources : <https://gdc.cancer.gov/analyze-data/data-analysis-policies>,
+<https://gdc.cancer.gov/about-gdc/gdc-faqs>,
+<https://www.cancer.gov/ccg/research/genome-sequencing/tcga/using-tcga-data/types>.
+Ce que publie le dépôt : `tcga/meta.csv` (identifiants TCGA anonymisés, type de tissu, type et sous-type de cancer,
+partie du découpage) et, dans le notebook, les 20 premières lignes des étiquettes (mêmes colonnes ; les colonnes
+cliniques de `label.parquet`, survie et statut vital, ne sont pas affichées) et 20 × 10 valeurs d'expression.
+Ce que nous ne publions pas : les fichiers Parquet et `tcga/X.npy`, car ce sont des fichiers préparés et distribués par
+l'enseignant, dont l'origine exacte (version, normalisation) n'est pas documentée ; `tcga/X.npy` se régénère exactement
+à partir des fichiers Parquet (empreintes SHA-256 dans `data_checksums.sha256`). Avant de rendre le dépôt **public**,
+confirmer avec M. Hamidi qu'il accepte la publication de `meta.csv` et des extraits du notebook. Les modèles sont mis en
+Release plutôt que dans git à cause de leur taille.
 
 Archive des modèles : `pvae_tcga_modeles.tar.gz` est créée par
 ```bash
@@ -140,8 +151,10 @@ de lignes de chaque CSV. Détails : § 5.
   la dimension 5 pour les sous-types (PVAE 60,4 % contre 55,2 % ; VAE 67,1 % contre 65,1 %, écarts proches de
   l'écart-type) ; il n'aide pas le VAE en dimension 2 (88,5 % contre 90,2 %) ; en dimension 10, pas d'écart mesurable
   (écarts inférieurs à l'écart-type entre graines).
-* **Espace latent** : la hiérarchie est visible dans tous les modèles (distance moyenne : même sous-type < même type
-  < types différents) ; les tissus sains sont plus loin du centre que les tumeurs, dans tous les modèles.
+* **Espace latent** : la hiérarchie est visible dans tous les modèles (distance moyenne, trois catégories disjointes :
+  même type et même sous-type < même type et autre sous-type < types différents) ; les tissus sains sont plus loin du
+  centre que les tumeurs, dans tous les modèles. TCGA n'est pas une hiérarchie strictement arborescente : quatre
+  sous-types (GI.CIN, GI.GS, GI.HM-SNV, GI.MSI) sont partagés par COAD et STAD.
   Le PVAE ne donne pas une hiérarchie plus marquée que le VAE sur ces données.
 
 Tous les chiffres viennent des fichiers de `tcga/` (encodeurs gelés ré-évalués en float64 le 11 déc. 2026, voir § 6.4) ; `RESULTATS.md` (régénéré par `tcga/make_results_md.py`)
@@ -188,7 +201,7 @@ Scripts de `tcga/` (dans l'ordre d'utilisation) :
 | `evaluate.py` | encode tous les échantillons (μ de q(z\|x), modèle recréé dans sa précision d'entraînement, float64), régression logistique, kNN euclidien et kNN hyperbolique entraînés sur le fine-tuning, testés sur le test ; ajoute une référence PCA | `tcga/results.csv`, `latent.npz` dans chaque run |
 | `precision_check.py` | compare l'encodage et les scores en float32 et float64 (aucun entraînement) | `precision_check.csv`, `precision_check_latent.csv` |
 | `summarize.py`, `summarize_seeds.py` | tableaux récapitulatifs (moyenne ± écart-type sur les graines) | `summary.csv`, `summary_seeds.csv` |
-| `hierarchy.py`, `hierarchy_summary.py` | rayons sains / tumeurs, rapports de distances sous-type / type / inter-types | `hierarchy.csv`, `hierarchy_summary.csv` |
+| `hierarchy.py`, `hierarchy_summary.py` | rayons sains / tumeurs ; distances moyennes entre tumeurs du test (1111) en trois catégories disjointes : même type et sous-type / même type, autre sous-type / types différents | `hierarchy.csv`, `hierarchy_summary.csv` (anciens : `tcga/archive_hierarchie_v1/`) |
 | `plot_latent.py` | figure de l'espace latent 2D (test) | `figures/latent_*.png` |
 | `test_nll.py` | reconstruction, KL, -ELBO, NLL IWAE sur le vrai test | `test_metrics.csv` |
 | `convergence.py` | courbes de perte, variation sur les 20 dernières epochs | `convergence.csv`, `figures/convergence.png` |
@@ -268,6 +281,10 @@ Fichiers utilisés, à placer dans `data/` (dossier du projet) :
   `cancer_type` (18 types de tumeur + Normal), `subtype` (73 sous-types) ;
 * `mRNA_coding.omics.parquet` : 9349 échantillons × 19887 gènes (expression ARNm), colonne `caseID`.
 
+Les sous-types ne forment pas un arbre strict : GI.CIN, GI.GS, GI.HM-SNV et GI.MSI (sous-types gastro-intestinaux)
+apparaissent à la fois dans COAD et dans STAD. Les étiquettes de classification ne sont pas modifiées (une même
+étiquette GI.CIN désigne une seule classe) ; seule la mesure de hiérarchie en tient compte (§ 8.9).
+
 `install.sh` essaie `gdown --folder` ; si Google refuse (quota), télécharger les deux fichiers à la main.
 
 Préparation : `venv-gpu/bin/python tcga/prepare_tcga.py` (environ 30 s)
@@ -285,7 +302,7 @@ Préparation : `venv-gpu/bin/python tcga/prepare_tcga.py` (environ 30 s)
 5. z-score avec les moyennes et écarts-types **du pré-entraînement seulement**, valeurs bornées à [-10, 10] ;
 6. sous-types valides (67 classes) : tumeurs dont le sous-type est connu et ne finit pas par `.NA` ; pour la classification,
    on garde les **61 sous-types** présents au moins 3 fois dans le fine-tuning (1093 exemples de fine-tuning, 1088 de
-   test ; 6 échantillons du test de sous-types plus rares sont exclus). Ces 61 classes ne sont pas toutes présentes
+   test ; 23 échantillons du test, appartenant à 6 sous-types plus rares, sont exclus). Ces 61 classes ne sont pas toutes présentes
    dans la validation interne du fine-tuning ni dans le test ; le F1 macro de scikit-learn est calculé sur les
    classes présentes dans les vraies étiquettes ou les prédictions ;
 7. `tcga/standardization.npz` : ordre des gènes, moyennes et écarts-types (de log(1+x), pré-entraînement), borne ;
@@ -422,7 +439,8 @@ Avec `PVAE_F64=0 PVAE_BOUNDS=0`, le comportement numérique est celui de l'artic
 
 pvae lit des données tabulaires via `--model csv --data-params <nom>` (fichier `pvae/data/<nom>.csv`, avec en-tête,
 dernière colonne = étiquette ignorée par le VAE). Vraisemblance : loi normale sur les 2000 gènes standardisés.
-Encodeur et décodeur : MLP à 2 couches cachées de 256 neurones ; pour le PVAE, μ est envoyé sur la boule par
+Seul μ (branche `fc21`) sert de représentation pour la classification et la hiérarchie ; σ (branche `fc22`) ne sert
+qu'au tirage de z et à la KL pendant le pré-entraînement. Encodeur et décodeur : MLP à 2 couches cachées de 256 neurones ; pour le PVAE, μ est envoyé sur la boule par
 l'application exponentielle à l'origine (encodeur « Wrapped »), a priori et a posteriori normales enveloppées.
 
 ### 6.3 Historique du problème numérique (float32, bornes, float64)
@@ -557,6 +575,18 @@ de `test_nll.py`, qui évalue les 1870 échantillons du vrai test sans `drop_las
 comportement, pour rester fidèles au code de l'article.
 
 ---
+
+### 8.9 Mesure de hiérarchie : catégories disjointes (correction du 11 déc. 2026)
+La première version de `hierarchy.py` définissait « même sous-type » par la seule égalité de l'étiquette de sous-type.
+Comme GI.CIN, GI.GS, GI.HM-SNV et GI.MSI sont partagés par COAD et STAD, 2630 paires de tumeurs du test (sur 1111
+tumeurs à sous-type valide) étaient comptées à la fois dans « même sous-type » et dans « types différents ». La version
+actuelle utilise trois catégories disjointes : même type **et** même sous-type ; même type et sous-type différent ;
+types différents. Recalcul à partir des représentations latentes existantes (`latent.npz`), sans aucun
+ré-entraînement ; anciens fichiers dans `tcga/archive_hierarchie_v1/` (et colonne `st_ancien`). Le rapport « même
+sous-type » change de 0,03 au plus (par exemple VAE d = 2 : 0,167 → 0,140 ; P-VAE d = 2 : 0,202 → 0,185) ; les
+conclusions sont inchangées (st < ty < 1 pour tous les modèles ; pas de hiérarchie plus marquée pour le P-VAE).
+Les étiquettes de classification ne sont pas modifiées. Les sous-types partagés montrent que TCGA n'est pas une
+hiérarchie strictement arborescente, ce qui limite aussi l'intérêt attendu d'un espace hyperbolique.
 
 ## 9. Différences entre notre reproduction et l'article
 

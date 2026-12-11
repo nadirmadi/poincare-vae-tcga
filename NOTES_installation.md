@@ -146,3 +146,14 @@
 - results/mnist/ (json + images) ; notebook enrichi (exploration, MNIST, architecture, sous-type en direct, modele
   fine-tune, MSE, graphiques des CSV) ; README (Quick Start, procedures, fichiers a recuperer, precision par etape,
   drop_last, test consulte) ; dossier streamlit/ supprime (Hello World inutilise).
+
+# Corrections ciblees (11 dec 2026, apres un second audit) : aucun entrainement relance
+- Hierarchie : 4 sous-types partages par COAD et STAD (GI.CIN, GI.GS, GI.HM-SNV, GI.MSI ; l'audit en citait 3).
+  hierarchy.py utilise 3 categories disjointes (meme type ET meme sous-type / meme type autre sous-type / types
+  differents) ; 2630 paires COAD/STAD etaient comptees deux fois ; recalcul depuis latent.npz ; anciens fichiers dans
+  tcga/archive_hierarchie_v1/ ; st change de 0.03 au plus, conclusions inchangees. 1111 tumeurs du test (pas 1500).
+- Sous-types : 23 echantillons du test (6 classes rares) exclus, et non 6 echantillons.
+- make_results_md.py : epochs et echantillons IWAE MNIST lus dans args.json (corrects en mode QUICK).
+- install.sh : echec gdown signale, pas d'ecrasement, source unique, verification SHA-256 (data_checksums.sha256).
+- Notebook : reconstruction dans le parcours de soutenance ; seules les colonnes utilisees de label.parquet affichees
+  (pas de survie / statut vital) ; texte hierarchie mis a jour. README : redistribution (politique GDC), hierarchie.

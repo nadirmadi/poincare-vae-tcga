@@ -2,8 +2,14 @@
 Usage : python hierarchy.py <run> [<run> ...]   (apres evaluate.py, qui cree latent.npz)
 Avec la geometrie du modele (distance hyperbolique pour le PVAE, euclidienne sinon) :
  1. rayon (distance au centre) moyen des tissus sains vs des tumeurs ;
- 2. distances moyennes entre paires : meme sous-type / meme type mais autre sous-type / types differents,
-    divisees par la derniere (hierarchie bien rendue : sous-type < type < inter-types).
+ 2. distances moyennes entre paires, en trois categories DISJOINTES (version stricte du 11 dec. 2026) :
+      meme type et meme sous-type / meme type et sous-type different / types differents,
+    divisees par la derniere (hierarchie bien rendue : meme sous-type < meme type < inter-types).
+Echantillons : tumeurs du test a sous-type valide (1111 ; au plus 1500 tires si plus nombreux).
+Correction du 11 dec. : quatre sous-types sont partages par deux types (GI.CIN, GI.GS, GI.HM-SNV, GI.MSI : COAD et
+STAD). L'ancienne categorie « meme sous-type » comparait seulement l'etiquette de sous-type et comptait donc aussi des
+paires COAD/STAD, deja comptees dans « types differents ». La categorie stricte exige meme type ET meme sous-type.
+Les anciens fichiers sont gardes dans tcga/archive_hierarchie_v1/. TCGA n'est donc pas un arbre strict.
 """
 import json, os, sys
 import numpy as np, pandas as pd
@@ -45,12 +51,18 @@ for run in sys.argv[1:]:
     same_t = ct[idx][:, None] == ct[idx][None]
     same_s = st[idx][:, None] == st[idx][None]
     off = ~np.eye(len(idx), dtype=bool)
-    inter = D[~same_t].mean()
-    row.update(meme_soustype=D[same_s & off].mean() / inter,
-               meme_type_autre_soustype=D[same_t & ~same_s].mean() / inter, inter_types=1.0)
+    st_strict, ty_other, inter_m = same_t & same_s & off, same_t & ~same_s, ~same_t     # categories disjointes
+    assert not (st_strict & inter_m).any() and not (ty_other & inter_m).any() and not (st_strict & ty_other).any()
+    inter = D[inter_m].mean()
+    row.update(n_echantillons=len(idx), meme_type_meme_soustype=D[st_strict].mean() / inter,
+               meme_type_autre_soustype=D[ty_other].mean() / inter, inter_types=1.0,
+               paires_meme_type_meme_soustype=int(st_strict.sum() // 2), paires_meme_type_autre_soustype=int(ty_other.sum() // 2),
+               paires_inter_types=int(inter_m.sum() // 2),
+               paires_soustype_partage_entre_types=int((same_s & ~same_t).sum() // 2),
+               ancien_meme_soustype=D[same_s & off].mean() / inter)      # ancienne definition, pour comparaison
     rows.append(row)
 
-df = pd.DataFrame(rows).round(3)
+df = pd.DataFrame(rows).round(4)
 print(df.to_string(index=False))
 out = f'{R}/hierarchy.csv'
 safe_append(df, out)

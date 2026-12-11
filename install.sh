@@ -36,14 +36,27 @@ mkdir -p pvae/data pvae/experiments
 
 echo "== 4. donnees TCGA"
 mkdir -p data
+# Telechargement facultatif (gdown) : jamais d'ecrasement d'un fichier deja present, une seule source par fichier,
+# puis verification des empreintes SHA-256 des fichiers utilises pour nos resultats (data_checksums.sha256).
 if [ ! -f data/label.parquet ] || [ ! -f data/mRNA_coding.omics.parquet ]; then
-  $PY -m gdown --folder https://drive.google.com/drive/folders/1FzvH_hLan5-ISk38I_XBVojcvRQ1h_WR -O data/drive || true
+  if ! $PY -m gdown --folder https://drive.google.com/drive/folders/1FzvH_hLan5-ISk38I_XBVojcvRQ1h_WR -O data/drive; then
+    echo "   !! gdown a echoue (quota Google, reseau ou dossier modifie) : telechargement manuel necessaire"
+  fi
   for f in label.parquet mRNA_coding.omics.parquet; do
-    p=$(find data/drive -name "$f" 2>/dev/null | head -1); [ -n "$p" ] && cp "$p" data/
+    [ -f "data/$f" ] && continue
+    n=$(find data/drive -type f -name "$f" 2>/dev/null | wc -l)
+    if [ "$n" = 1 ]; then cp -n "$(find data/drive -type f -name "$f")" "data/$f"
+    elif [ "$n" -gt 1 ]; then echo "   !! plusieurs fichiers $f trouves dans data/drive : choisir a la main"
+    fi
   done
 fi
 if [ -f data/label.parquet ] && [ -f data/mRNA_coding.omics.parquet ]; then
-  echo "   donnees presentes"
+  if sha256sum -c --quiet data_checksums.sha256; then
+    echo "   donnees presentes et identiques a celles du projet (SHA-256 verifie)"
+  else
+    echo "   !! ATTENTION : les fichiers de data/ different de ceux utilises pour nos resultats (SHA-256)."
+    echo "      tcga/prepare_tcga.py produira d'autres donnees ; reproduce_all.sh s'arretera a la comparaison."
+  fi
 else
   echo "   !! telecharger a la main label.parquet et mRNA_coding.omics.parquet dans $W/data (voir README, section Donnees)"
 fi
